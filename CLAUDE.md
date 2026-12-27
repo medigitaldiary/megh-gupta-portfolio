@@ -530,6 +530,8 @@ Four content folds plus the contact CTA. Lab, Writing and the Stack half of Abou
 | 4 · About (§7.1) | Person | "Would I want to work with them?" |
 | CTA · Let's connect (§7.2) | Action | "Okay, how do I reach them?" |
 
+**Closing fold at launch (decided by Megh, 27 Dec 2026):** the sky footer exactly as it is on `/preview/v5.3`, i.e. `<FooterSky wide weather />` from `components/footer-sky.tsx`. Headline, the contact pills led by "Book 15 minutes" (opens Cal in a new tab), the meta strip with the weather toggle, and the clouds at their phone and tablet scale. No inline Cal booker and no pop-up. The pine Contact fold with `CalEmbed` (`components/contact.tsx`, still used by the older previews) is not for launch.
+
 Nav (when nav exists) must mirror this order and use the same section names — the map should not contradict the territory. Lab and Writing stay hidden via `Nav hide={["lab","writing"]}` until they ship.
 
 **How this interacts with mobile (~60% of traffic per §1):** on phones a "fold" is smaller and stacks vertically; the *sequence* stays identical, only the internal layout collapses to one column. Do not reorder folds by breakpoint.
