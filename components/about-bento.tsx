@@ -71,7 +71,6 @@ const P = {
   horse: {
     src: "/images/about/horse.webp",
     alt: "Megh riding a horse through tall trees and green hills.",
-    position: "50% 12%",
   },
   lilac: {
     src: "/images/about/lilac-suit.webp",
@@ -149,11 +148,7 @@ const COLUMNS: Column[] = [
     size: "stack",
     // TODO: swap for the photo of Megh and three friends on a Goa trip.
     top: { kind: "placeholder", label: "Goa friends, photo to come" },
-    bottom: {
-      kind: "inset",
-      photo: P.horse,
-      caption: "A college trip into the hills.",
-    },
+    bottom: { kind: "photo", photo: P.horse },
   },
   {
     id: "goa-diwali",
