@@ -294,7 +294,7 @@ Three CTA tiers. Primary and secondary are `<Button>` and `<ButtonLink>` in `com
 | **Travel** | Swipe, mouse drag (a drag never counts as a tap), wheel, arrow keys on the focused strip. Otherwise it drifts right to left, one loop in 100s. It holds under a mouse, keyboard focus or a finger (plus 4s), while the engine sounds, off screen, and on Pause. |
 | **Cards** | Buttons where a tap does something, plain blocks where it does not. One `story` state feeds both copies. Faders are native `range` inputs with visible labels. |
 | **Scenes** | Painted images in palette mixes: farm and Pondy at dusk, stage (dim and lit layers plus a crowd layer), three skylines. Photos stay full colour. |
-| **Sound** | Only after a press. The GT650 is a real recording: a tap plays one rev, a hold goes on through two double revs and loops. The rest is made in the browser. The stage goes quiet when Goa leaves the screen, the fold leaves the screen, or the tab is hidden. |
+| **Sound** | Only after a press. The GT650 is a real recording: a tap plays one rev, a hold climbs to the top and keeps one long note there until release (built from the recording's own beats). The rest is made in the browser. The stage goes quiet when Goa leaves the screen, the fold leaves the screen, or the tab is hidden. |
 | **Reduced motion** | No animation. Taps still swap photos, open the work and count reps. No drift and no Pause button. Arrow keys jump instead of gliding. |
 | **To fill** | Photos: cousins then, cousins now, four friends, work crew (blank prints marked "Photo to come"). |
 

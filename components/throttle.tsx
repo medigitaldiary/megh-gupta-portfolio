@@ -4,8 +4,8 @@ import { type KeyboardEvent, useEffect, useRef } from "react";
 import { useEngine } from "@/lib/use-engine";
 
 // Press and hold the dot on the handlebar and the GT650 revs, from a real
-// recording. It is silent until someone presses, and finishes the rev it is in
-// when they let go. `--rev` (0 to 1) on the button drives the glow around the
+// recording. It is silent until someone presses, holds the note at the
+// top, and drops back to idle when they let go. `--rev` (0 to 1) on the button drives the glow around the
 // dot. `data-live` holds the drifting strip still while there is sound.
 
 const isPressKey = (e: KeyboardEvent) => e.key === " " || e.key === "Enter";

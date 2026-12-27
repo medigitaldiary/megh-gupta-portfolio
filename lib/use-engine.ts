@@ -7,8 +7,8 @@ import {
 
 // The GT650 throttle, playing the real recording (lib/engine-clip.ts). Used by
 // the bike card on /preview/v5.6 and the handlebar dot on v5.4 and v5.5
-// (components/throttle.tsx). A tap gives one rev, a hold keeps revving, and
-// letting go finishes the rev it is in. While it sounds, `target` carries
+// (components/throttle.tsx). A tap gives one rev, a hold climbs and
+// stays at the top, and letting go drops it back to idle. While it sounds, `target` carries
 // data-live, --rev (0 to 1) and --jolt (-1 to 1).
 
 // A finger that starts a swipe on the card should not rev the bike.
