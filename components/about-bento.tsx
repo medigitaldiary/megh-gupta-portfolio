@@ -27,13 +27,18 @@ type Card =
   | { kind: "places"; places: [string, string, string] }
   | { kind: "split"; photo: Photo; words: [string, string, string] }
   | { kind: "inset"; photo: Photo; caption: string }
-  | { kind: "pattern"; label: string };
+  | {
+      kind: "pattern";
+      label: string /** Scallops hang from the top. */;
+      flip?: boolean;
+    };
 
-type Column = { id: string } & (
+type Shape =
   | { size: "big"; card: Card }
   | { size: "wide"; card: Card }
-  | { size: "stack"; top?: Card; bottom?: Card }
-);
+  | { size: "stack"; top?: Card; bottom?: Card };
+
+type Column = { id: string } & Shape;
 
 const P = {
   bike: {
@@ -86,6 +91,28 @@ const P = {
   },
 } satisfies Record<string, Photo>;
 
+// Shared cards: the strip repeats these twice, per Megh's Figma edit.
+const LILAC_STACK = {
+  size: "stack",
+  top: { kind: "photo", photo: P.lilac },
+  bottom: {
+    kind: "inset",
+    photo: P.camera,
+    caption: "Shooting the days I actually want to keep.",
+  },
+} satisfies Shape;
+
+const HYROX_CARD = {
+  size: "big",
+  card: {
+    kind: "photo",
+    photo: P.hyrox,
+    title: "HYROX",
+    note: "Delhi done. Noida next",
+  },
+} satisfies Shape;
+
+// Twelve frames, in the order of Megh's Figma edit.
 const COLUMNS: Column[] = [
   {
     id: "bike",
@@ -97,6 +124,7 @@ const COLUMNS: Column[] = [
       note: "New cities at my own pace",
     },
   },
+  { id: "lilac-1", ...LILAC_STACK },
   {
     id: "off-clock",
     size: "stack",
@@ -109,7 +137,12 @@ const COLUMNS: Column[] = [
   {
     id: "goa",
     size: "big",
-    card: { kind: "framed", photo: P.goa, top: "2025", bottom: "BITS Goa" },
+    card: {
+      kind: "framed",
+      photo: P.goa,
+      top: "2020 - 2025",
+      bottom: "BITS Goa",
+    },
   },
   {
     id: "guitar",
@@ -122,31 +155,19 @@ const COLUMNS: Column[] = [
     size: "wide",
     card: { kind: "split", photo: P.studio, words: ["Read", "Run", "Build"] },
   },
-  {
-    id: "lilac",
-    size: "stack",
-    top: { kind: "photo", photo: P.lilac },
-    bottom: {
-      kind: "inset",
-      photo: P.camera,
-      caption: "Shooting the days I actually want to keep.",
-    },
-  },
+  { id: "lilac-2", ...LILAC_STACK },
   {
     id: "pattern",
     size: "stack",
     bottom: { kind: "pattern", label: "Wedding season" },
   },
+  { id: "hyrox-1", ...HYROX_CARD },
   {
-    id: "hyrox",
-    size: "big",
-    card: {
-      kind: "photo",
-      photo: P.hyrox,
-      title: "HYROX",
-      note: "Delhi done. Noida next",
-    },
+    id: "pattern-flipped",
+    size: "stack",
+    top: { kind: "pattern", label: "Wedding season", flip: true },
   },
+  { id: "hyrox-2", ...HYROX_CARD },
   {
     id: "wedding",
     size: "stack",
@@ -324,7 +345,9 @@ function CardBody({
     case "pattern":
       return (
         <div className={`absolute inset-0 ${cream}`}>
-          <span className="absolute top-2 left-0 w-full text-center font-mono text-[9px] uppercase tracking-[0.16em] text-fg md:top-3 md:text-[11px]">
+          <span
+            className={`absolute left-0 w-full text-center font-mono text-[9px] uppercase tracking-[0.16em] text-fg md:text-[11px] ${card.flip ? "bottom-2 md:bottom-3" : "top-2 md:top-3"}`}
+          >
             {card.label}
           </span>
           {/* Scallops: rows of half-discs, drawn in currentColor (pine). */}
@@ -332,7 +355,7 @@ function CardBody({
             aria-hidden="true"
             viewBox="0 0 96 60"
             preserveAspectRatio="xMidYMax slice"
-            className="absolute inset-x-0 bottom-0 h-3/5 w-full text-fg"
+            className={`absolute inset-x-0 h-3/5 w-full text-fg ${card.flip ? "top-0 rotate-180" : "bottom-0"}`}
           >
             {[0, 1, 2].map((row) =>
               [0, 1, 2, 3, 4].map((col) => (
