@@ -284,6 +284,20 @@ Three CTA tiers. Primary and secondary are `<Button>` and `<ButtonLink>` in `com
 
 ---
 
+### 12c. About story strip (`/preview/v5.6`)
+
+| | |
+|---|---|
+| **Files** | `components/about-story/` (`index.tsx` strip and travel, `cards.tsx`, `silhouettes.tsx`, `use-engine.ts`), `lib/story-sound.ts`, `lib/engine-sound.ts`, `.story-*` in `app/globals.css`, scenes in `public/images/about/story/`. |
+| **Anatomy** | H2 "About me" with city buttons and previous / next. Below it a full-bleed strip on a two-row grid (small, big, wide 1.42, tall 0.82; `--h` clamps 20rem to 33.75rem, gap 12px / 16px, radius 18px). Below the cards, a skyline per city, a pine road and one traveller. |
+| **Loop** | The set is drawn twice. Near either end the scroll jumps by one set width. Copy two is `aria-hidden` with no Tab stops. |
+| **Travel** | Swipe, mouse drag (a drag never counts as a tap), wheel, arrow keys on the focused strip, city buttons. It never moves by itself. |
+| **Cards** | Buttons where a tap does something, plain blocks where it does not. One `story` state feeds both copies. Faders are native `range` inputs with visible labels. |
+| **Scenes** | Painted images in palette mixes: farm and Pondy at dusk, stage (dim and lit layers plus a crowd layer), three skylines. Photos stay full colour. |
+| **Sound** | Made in the browser, only after a press. The stage goes quiet when Goa leaves the screen, the fold leaves the screen, or the tab is hidden. |
+| **Reduced motion** | No animation. Taps still swap photos, open the work and count reps. City buttons jump instead of gliding. |
+| **To fill** | Photos: cousins then, cousins now, four friends, work crew (blank prints marked "Photo to come"). |
+
 ## 13. Contact fold and booker
 
 | | |

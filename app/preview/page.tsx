@@ -110,6 +110,10 @@ export default function PreviewIndex() {
         <Link className="underline" href="/preview/v5.5">
           /preview/v5.5
         </Link>
+        . v5.5 with About as a three-city story strip:{" "}
+        <Link className="underline" href="/preview/v5.6">
+          /preview/v5.6
+        </Link>
         .
       </p>
     </main>
