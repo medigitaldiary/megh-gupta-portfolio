@@ -182,7 +182,7 @@ const COLUMNS: Column[] = [
     top: {
       kind: "inset",
       photo: P.camera,
-      caption: "Shooting the days I actually want to keep.",
+      caption: "Bangalore to Pondy, by bike.",
     },
   },
   {
