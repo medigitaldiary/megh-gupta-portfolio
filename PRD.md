@@ -85,7 +85,7 @@ Same as above on a phone. Nav collapses to a hamburger, folds stack, cards go si
 
 - Deep-dive on a specific case study (`/work/[slug]` not built).
 - Reading the archive (`/writing` not built).
-- Booking a call (no Calendly/Cal.com wired — decision open, §A).
+- Booking a call: decided, ships with the launch closing fold as a "Book 15 minutes" pill to Cal.com (§7.7).
 
 ---
 
@@ -137,7 +137,7 @@ Section eyebrow: `ABOUT`. Heading: `A bit about me.` The Stack icon row lives at
 
 ### 3.7 Let's connect (Fold 7) — full spec §7.7
 
-Full-bleed accent-green section. Heading: `Let's connect.` A short form (or a hosted embed, §A) plus the socials row (LinkedIn · X · GitHub · Read.cv) and `hi@meghgupta.in` as the visible fallback.
+**Decided by Megh, 27 Dec 2026: the v5.3 sky footer, not the accent-green section below.** Heading `Let's connect.`, a row of contact pills led by "Book 15 minutes" (Cal.com in a new tab), then LinkedIn, GitHub, email and phone, and a meta strip with the weather toggle. No form and no inline booker. The original spec, kept for history: full-bleed accent-green section, a short form (or a hosted embed, §A) plus the socials row and `hi@meghgupta.in` as the visible fallback.
 
 ### 3.8 Footer
 
@@ -219,7 +219,7 @@ Type scale (Tailwind tokens): display 64 / h1 40 / h2 28 / h3 20 / body 16 / sma
 ### 5.4 Contact
 
 - Branded email `hi@meghgupta.in` (confirm mailbox — §0), real fallback `megh.bpgc@gmail.com`.
-- The Let's-connect fold is the primary surface (form or embed, §A). Mailto stays as fallback until that ships.
+- The Let's-connect fold is the primary surface: the v5.3 sky footer with a "Book 15 minutes" pill to Cal.com, plus email and phone pills (decided by Megh, 27 Dec 2026, §7.7). No form.
 
 ### 5.5 Analytics & SEO
 
@@ -474,7 +474,7 @@ Placement: bottom of the homepage, `id="connect"`, terminal fold. Why a real sur
 
 **Copy:** heading `Let's connect.` Description: a first-person line (contractions, no résumé voice) — *TODO: paste final copy.*
 
-**Delivery — pick one at build time (decision open, options in §A):**
+**Delivery: decided by Megh, 27 Dec 2026. Option 2, booking with Cal.com,** as a "Book 15 minutes" pill in the v5.3 sky footer that opens Cal in a new tab. No inline booker, no pop-up, no form. Options 1 and 3 are not being built; kept for history:
 1. Hosted form embed (Tally / Fillout / Youform) — fastest, matches editorial, one-line iframe.
 2. Booking (Cal.com) — if the goal is meetings over messages; higher intent per click.
 3. Custom form + Resend server action — full control of the pixels, most upkeep.
@@ -523,7 +523,7 @@ Applies to every string on the site and in this doc.
 
 ---
 
-## Appendix A — Let's-connect delivery options (decision needed)
+## Appendix A: Let's-connect delivery options (decided: Cal.com pill, see §7.7)
 
 Message-shaped surface or meeting-shaped surface? That's the fork.
 
