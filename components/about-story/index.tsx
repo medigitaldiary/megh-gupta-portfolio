@@ -32,13 +32,13 @@ import {
 import { TRAVELLERS } from "@/components/about-story/silhouettes";
 import { useEngine } from "@/components/about-story/use-engine";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
-import { IconButton } from "@/components/ui";
 import { createStorySound, type StorySound } from "@/lib/story-sound";
 
 // Fold 4 (story variant): person. Would I want to work with them?
 // One sideways strip through three cities, with something to play with on most
-// cards and a road under it. The visitor moves it: swipe, drag, arrow keys,
-// or the two arrow buttons. It never moves by itself.
+// cards and a road under it. It drifts by itself and holds still while someone
+// is using it (hover, touch, keyboard, engine running) or has pressed Pause.
+// Swipe, drag and the arrow keys move it by hand.
 // The strip is drawn twice, so it loops: near either end we jump by exactly
 // one set, which looks identical. Sound starts only from a tap or a key.
 
@@ -74,6 +74,11 @@ const START: Story = {
   reps: 0,
 };
 
+// One trip round the loop, and how long the strip waits after a touch.
+const LOOP_SECONDS = 100;
+const TOUCH_WAIT_MS = 4000;
+const SCROLL_WAIT_MS = 1500;
+
 const prefersCalm = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -104,27 +109,11 @@ function City({
   );
 }
 
-function Arrow({ back = false }: { back?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={`size-5 ${back ? "rotate-180" : ""}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
-
 export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
   const [story, setStory] = useState(START);
   const [chapter, setChapter] = useState(0);
   const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const header = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -225,7 +214,8 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
           `${Math.max(-reach, Math.min(reach, offset)).toFixed(1)}px`,
         );
       }
-      if (Math.abs(moved) > 1 && Math.abs(moved) < width / 2) {
+      if (Math.abs(moved) > 0.1 && Math.abs(moved) < width / 2) {
+        walker.dataset.slow = String(Math.abs(moved) < 3);
         walker.dataset.back = String(moved < 0);
         walker.classList.add("story-go");
         clearTimeout(resting.current);
@@ -251,6 +241,93 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
       clearTimeout(resting.current);
     };
   }, [jump, chapterStarts]);
+
+  // ---------- Drift ----------
+
+  useEffect(() => {
+    const el = strip.current;
+    const set = firstSet.current;
+    const box = stage.current;
+    if (!el || !set || !box || !visible || paused || prefersCalm()) return;
+
+    let hovered = false;
+    let focused = false;
+    let touching = false;
+    let waitUntil = 0;
+    let at = el.scrollLeft;
+    let then = performance.now();
+    let frame = 0;
+
+    const drift = (now: number) => {
+      const dt = Math.min(0.05, (now - then) / 1000);
+      then = now;
+      // Someone else moved the strip (a swipe, a key, the loop): follow them.
+      if (Math.abs(el.scrollLeft - at) > 1.5) {
+        const looped =
+          Math.abs(Math.abs(el.scrollLeft - at) - set.offsetWidth) < 3;
+        at = el.scrollLeft;
+        if (!looped) waitUntil = Math.max(waitUntil, now + SCROLL_WAIT_MS);
+      }
+      const revving = box.style.getPropertyValue("--rev") !== "";
+      if (!hovered && !focused && !touching && !revving && now > waitUntil) {
+        // Kept apart from scrollLeft, which some browsers round.
+        at += (set.offsetWidth / LOOP_SECONDS) * dt;
+        el.scrollLeft = at;
+      }
+      frame = requestAnimationFrame(drift);
+    };
+    frame = requestAnimationFrame(drift);
+
+    const listeners = new AbortController();
+    const on = { signal: listeners.signal, passive: true };
+    // A tap on a phone also reports a hover, so count the mouse only.
+    const hover = (inside: boolean) => (e: globalThis.PointerEvent) => {
+      if (e.pointerType === "mouse") hovered = inside;
+    };
+    // Already under the mouse when Play is pressed or the fold scrolls in.
+    el.addEventListener("pointermove", hover(true), on);
+    el.addEventListener("pointerenter", hover(true), on);
+    el.addEventListener("pointerleave", hover(false), on);
+    // Keyboard focus only: a click also focuses, and should not hold for good.
+    focused = el.matches(":focus-visible, :has(:focus-visible)");
+    el.addEventListener(
+      "focusin",
+      (e) => {
+        focused = (e.target as Element).matches(":focus-visible");
+      },
+      on,
+    );
+    el.addEventListener(
+      "focusout",
+      () => {
+        focused = false;
+      },
+      on,
+    );
+    el.addEventListener(
+      "touchstart",
+      () => {
+        touching = true;
+      },
+      on,
+    );
+    const lift = () => {
+      touching = false;
+      waitUntil = performance.now() + TOUCH_WAIT_MS;
+    };
+    el.addEventListener("touchend", lift, on);
+    el.addEventListener("touchcancel", lift, on);
+    return () => {
+      cancelAnimationFrame(frame);
+      listeners.abort();
+    };
+  }, [visible, paused]);
+
+  // Have the engine recording ready before the bike comes round.
+  const { load: loadEngine } = engine;
+  useEffect(() => {
+    if (visible) loadEngine();
+  }, [visible, loadEngine]);
 
   const travelTo = (left: number) =>
     strip.current?.scrollTo({
@@ -292,7 +369,7 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
       if (!dragging.current && Math.abs(by) < 6) return;
       if (!dragging.current) {
         dragging.current = true;
-        engine.release();
+        engine.stop();
         el.dataset.dragging = "true";
       }
       from = m.clientX;
@@ -457,22 +534,33 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
         ) : (
           <span />
         )}
-        <div className="flex gap-2">
-          <IconButton
-            size="lg"
-            aria-label="Move the strip back"
-            onClick={() => step(-1)}
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-pressed={paused}
+          className="bento-toggle inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-mono text-fg-muted text-xs uppercase tracking-[0.16em] transition-colors duration-150 hover:text-fg focus-visible:outline-2 focus-visible:outline-fg focus-visible:outline-offset-2"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <Arrow back />
-          </IconButton>
-          <IconButton
-            size="lg"
-            aria-label="Move the strip forward"
-            onClick={() => step(1)}
-          >
-            <Arrow />
-          </IconButton>
-        </div>
+            {paused ? (
+              <path d="M8 5.5v13l10-6.5z" />
+            ) : (
+              <>
+                <path d="M9 5.5v13" />
+                <path d="M15 5.5v13" />
+              </>
+            )}
+          </svg>
+          {paused ? "Play" : "Pause"}
+        </button>
       </div>
     </section>
   );

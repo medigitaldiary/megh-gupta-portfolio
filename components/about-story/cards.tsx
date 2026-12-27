@@ -32,7 +32,7 @@ export type StoryActions = {
   rep: () => void;
   revDown: (touch: boolean) => void;
   revUp: () => void;
-  revTap: () => void;
+  revTap: (alone: boolean) => void;
 };
 
 export type CardProps = { copy: number; story: Story; act: StoryActions };
@@ -563,9 +563,9 @@ export function Bike({ copy, act }: CardProps) {
       onKeyUp={(e) => {
         if (isPressKey(e.key)) act.revUp();
       }}
-      // Screen readers send a click with no pointer or key behind it.
+      // Quick taps, and screen readers, which click with no pointer behind it.
       onClick={(e) => {
-        if (e.detail === 0) act.revTap();
+        act.revTap(e.detail === 0);
       }}
       className={`tone-pine ${CARD} ${PRESS} ${SHAPE.big} select-none text-fg`}
     >

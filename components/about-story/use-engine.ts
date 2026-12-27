@@ -1,123 +1,112 @@
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import {
-  type EngineSound,
-  IDLE_RPM,
-  startEngine,
-  TOP_RPM,
-} from "@/lib/engine-sound";
+  type EngineClip,
+  loadEngineClip,
+  playEngineClip,
+} from "@/lib/engine-clip";
 
-// The whole bike card is the throttle here. Same engine and the same feel as
-// components/throttle.tsx, which keeps its own copy because it is a dot on a
-// drifting strip. Writes --rev (0 to 1) and --jolt (-1 to 1) on `target`.
+// The whole bike card is the throttle, and it plays the real recording
+// (lib/engine-clip.ts). A tap gives one rev, a hold keeps revving, and letting
+// go finishes the rev it is in. Writes --rev (0 to 1) and --jolt (-1 to 1) on
+// `target`. /preview/v5.5 keeps the made-up engine in lib/engine-sound.ts.
 
-// Shortest rev, so a quick tap still gives a proper blip.
-const TAP_MS = 420;
-// Phones allow sound only once the first touch ends, so that touch is
-// followed by a longer blip instead of silence.
-const UNLOCK_MS = 1100;
 // A finger that starts a swipe on the card should not rev the bike.
 const SWIPE_MS = 130;
 
 export function useEngine(target: RefObject<HTMLElement | null>) {
-  const stopRef = useRef<() => void>(undefined);
+  const closeRef = useRef<() => void>(undefined);
 
   const controls = useMemo(() => {
     let ctx: AudioContext | null = null;
-    let engine: EngineSound | null = null;
+    let clip: EngineClip | null = null;
     let frame = 0;
-    let letGo: ReturnType<typeof setTimeout> | undefined;
     let pending: ReturnType<typeof setTimeout> | undefined;
     let held = false;
-    let rpm = IDLE_RPM;
-    let load = 0;
-    let since = 0;
+    // A touch that ended before the swipe check: a tap, if a click follows.
+    let quick = false;
+    // Bumped by stop(), so a clip still loading knows it is no longer wanted.
+    let turn = 0;
 
     const stop = () => {
+      turn++;
       cancelAnimationFrame(frame);
-      clearTimeout(letGo);
       clearTimeout(pending);
       pending = undefined;
-      engine?.stop();
-      engine = null;
+      clip?.stop();
+      clip = null;
       held = false;
       target.current?.style.removeProperty("--rev");
       target.current?.style.removeProperty("--jolt");
     };
-    stopRef.current = () => {
+    closeRef.current = () => {
       stop();
       void ctx?.close();
       ctx = null;
     };
 
-    const start = () => {
-      ctx ??= new AudioContext();
-      void ctx.resume();
-      clearTimeout(letGo);
-      held = true;
-      since = performance.now();
-      if (engine) return;
-      engine = startEngine(ctx);
-      rpm = IDLE_RPM;
-      load = 0;
-      let last = performance.now();
-      let resting = 0;
-      const run = (now: number) => {
-        const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
-        last = now;
-        const goal = held ? TOP_RPM : IDLE_RPM;
-        rpm += (goal - rpm) * (1 - Math.exp(-dt / (held ? 0.55 : 0.5)));
-        // Bounce off the rev limiter.
-        if (held && rpm > TOP_RPM - 120) rpm -= 260 * Math.random();
-        load += ((held ? 1 : 0) - load) * (1 - Math.exp(-dt / 0.08));
-        const revs = Math.max(0, (rpm - IDLE_RPM) / (TOP_RPM - IDLE_RPM));
-        resting = !held && revs < 0.03 ? resting + dt : 0;
-        const volume = 1 - Math.max(0, resting - 0.5) / 0.7;
-        if (volume <= 0) {
-          stop();
-          return;
-        }
-        engine?.set(rpm, load, volume);
-        target.current?.style.setProperty("--rev", revs.toFixed(3));
-        target.current?.style.setProperty(
-          "--jolt",
-          (Math.random() * 2 - 1).toFixed(2),
-        );
-        frame = requestAnimationFrame(run);
-      };
+    const run = () => {
+      const revs = clip?.revs() ?? null;
+      if (revs === null) {
+        stop();
+        return;
+      }
+      target.current?.style.setProperty("--rev", revs.toFixed(3));
+      target.current?.style.setProperty(
+        "--jolt",
+        (Math.random() * 2 - 1).toFixed(2),
+      );
       frame = requestAnimationFrame(run);
     };
 
-    const press = (touch: boolean) => {
-      clearTimeout(pending);
-      if (touch) {
-        pending = setTimeout(() => {
-          pending = undefined;
-          start();
-        }, SWIPE_MS);
-      } else start();
-    };
-
-    const release = () => {
-      clearTimeout(pending);
-      pending = undefined;
-      if (!held) return;
-      const locked = ctx?.state !== "running";
-      void ctx?.resume();
-      const wait = locked
-        ? UNLOCK_MS
-        : Math.max(0, TAP_MS - (performance.now() - since));
-      clearTimeout(letGo);
-      letGo = setTimeout(() => {
-        held = false;
-      }, wait);
+    const start = async () => {
+      ctx ??= new AudioContext();
+      void ctx.resume();
+      held = true;
+      if (clip) {
+        clip.hold();
+        return;
+      }
+      const mine = ++turn;
+      const buffer = await loadEngineClip().catch(() => null);
+      if (!buffer || !ctx || mine !== turn) return;
+      clip = playEngineClip(ctx, buffer);
+      if (!held) clip.release();
+      frame = requestAnimationFrame(run);
     };
 
     return {
-      press,
-      release,
-      tap: () => {
-        start();
-        release();
+      /** Fetch the recording ahead of the first press. */
+      load: () => void loadEngineClip().catch(() => {}),
+      press: (touch: boolean) => {
+        clearTimeout(pending);
+        quick = false;
+        if (!touch) {
+          void start();
+          return;
+        }
+        pending = setTimeout(() => {
+          pending = undefined;
+          void start();
+        }, SWIPE_MS);
+      },
+      release: () => {
+        if (pending !== undefined) quick = true;
+        clearTimeout(pending);
+        pending = undefined;
+        if (!held) return;
+        held = false;
+        // Phones allow sound only once the first touch ends. The clip waits at
+        // its start until then, so that touch still plays a full rev.
+        void ctx?.resume();
+        clip?.release();
+      },
+      /** From a click. `alone`: no pointer behind it, so nothing has played. */
+      tap: (alone: boolean) => {
+        if (!alone && !quick) return;
+        quick = false;
+        void start();
+        held = false;
+        clip?.release();
       },
       stop,
     };
@@ -130,7 +119,7 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
     document.addEventListener("visibilitychange", onHide);
     return () => {
       document.removeEventListener("visibilitychange", onHide);
-      stopRef.current?.();
+      closeRef.current?.();
     };
   }, [controls]);
 

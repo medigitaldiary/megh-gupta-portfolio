@@ -523,8 +523,8 @@ section {
   }
 }
 
-/* About story strip (/preview/v5.6, components/about-story). A strip the
-   visitor moves by hand; nothing here runs until they scroll or press.
+/* About story strip (/preview/v5.6, components/about-story). A strip that
+   drifts by script and holds while someone uses it.
    The strip writes --road, --turn (scroll) and --rev, --jolt (throttle) on
    .story-stage. Reduced motion: every movement below is off, the taps still
    change what a card shows. Explicit ask, 27 Dec 2026. */
@@ -574,6 +574,10 @@ section {
     #000 calc(100% - 4.5rem),
     transparent 100%
   );
+}
+/* A walk while the strip drifts, a trot when someone pulls it along. */
+[data-slow="true"] {
+  --gait: 0.9s;
 }
 .story-road {
   background: repeating-linear-gradient(
@@ -657,19 +661,20 @@ section {
 
 @media (prefers-reduced-motion: no-preference) {
   .story-go .story-leg {
-    animation: story-leg 0.44s ease-in-out infinite alternate;
+    animation: story-leg var(--gait, 0.44s) ease-in-out infinite alternate;
   }
   .story-go .story-leg-back {
     animation-direction: alternate-reverse;
   }
   .story-go .story-stride {
-    animation: story-stride 0.42s ease-in-out infinite alternate;
+    animation: story-stride var(--gait, 0.44s) ease-in-out infinite alternate;
   }
   .story-go .story-stride-back {
     animation-direction: alternate-reverse;
   }
   .story-go .story-bob {
-    animation: story-bob 0.22s ease-in-out infinite alternate;
+    animation: story-bob calc(var(--gait, 0.44s) / 2) ease-in-out infinite
+      alternate;
   }
   .story-trot {
     animation: story-trot 5s linear;

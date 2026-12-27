@@ -288,14 +288,14 @@ Three CTA tiers. Primary and secondary are `<Button>` and `<ButtonLink>` in `com
 
 | | |
 |---|---|
-| **Files** | `components/about-story/` (`index.tsx` strip and travel, `cards.tsx`, `silhouettes.tsx`, `use-engine.ts`), `lib/story-sound.ts`, `lib/engine-sound.ts`, `.story-*` in `app/globals.css`, scenes in `public/images/about/story/`. |
-| **Anatomy** | Header row as on §12b: eyebrow, H2 "A bit about me." and two bio paragraphs. Below it a full-bleed strip on a two-row grid (small, big, wide 1.42, tall 0.82; `--h` clamps 20rem to 33.75rem, gap 12px / 16px, radius 18px), both ends fading out over 6%. The first card opens in line with the heading. Below the cards, a skyline per city, a pine road and one traveller. Last row: lead-out left, previous / next right. |
+| **Files** | `components/about-story/` (`index.tsx` strip and travel, `cards.tsx`, `silhouettes.tsx`, `use-engine.ts`), `lib/story-sound.ts`, `lib/engine-clip.ts`, `public/audio/gt650-revs.mp3`, `.story-*` in `app/globals.css`, scenes in `public/images/about/story/`. |
+| **Anatomy** | Header row as on §12b: eyebrow, H2 "A bit about me." and two bio paragraphs. Below it a full-bleed strip on a two-row grid (small, big, wide 1.42, tall 0.82; `--h` clamps 20rem to 33.75rem, gap 12px / 16px, radius 18px), both ends fading out over 6%. The first card opens in line with the heading. Below the cards, a skyline per city, a pine road and one traveller. Last row: lead-out left, Pause / Play right. |
 | **Loop** | The set is drawn twice. Near either end the scroll jumps by one set width. Copy two is `aria-hidden` with no Tab stops. |
-| **Travel** | Swipe, mouse drag (a drag never counts as a tap), wheel, arrow keys on the focused strip, previous / next buttons. It never moves by itself. |
+| **Travel** | Swipe, mouse drag (a drag never counts as a tap), wheel, arrow keys on the focused strip. Otherwise it drifts right to left, one loop in 100s. It holds under a mouse, keyboard focus or a finger (plus 4s), while the engine sounds, off screen, and on Pause. |
 | **Cards** | Buttons where a tap does something, plain blocks where it does not. One `story` state feeds both copies. Faders are native `range` inputs with visible labels. |
 | **Scenes** | Painted images in palette mixes: farm and Pondy at dusk, stage (dim and lit layers plus a crowd layer), three skylines. Photos stay full colour. |
-| **Sound** | Made in the browser, only after a press. The stage goes quiet when Goa leaves the screen, the fold leaves the screen, or the tab is hidden. |
-| **Reduced motion** | No animation. Taps still swap photos, open the work and count reps. The arrow buttons jump instead of gliding. |
+| **Sound** | Only after a press. The GT650 is a real recording: a tap plays one rev, a hold goes on through two double revs and loops. The rest is made in the browser. The stage goes quiet when Goa leaves the screen, the fold leaves the screen, or the tab is hidden. |
+| **Reduced motion** | No animation. Taps still swap photos, open the work and count reps. No drift and no Pause button. Arrow keys jump instead of gliding. |
 | **To fill** | Photos: cousins then, cousins now, four friends, work crew (blank prints marked "Photo to come"). |
 
 ## 13. Contact fold and booker
