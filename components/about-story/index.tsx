@@ -30,9 +30,9 @@ import {
   WorkCrew,
 } from "@/components/about-story/cards";
 import { TRAVELLERS } from "@/components/about-story/silhouettes";
-import { useEngine } from "@/components/about-story/use-engine";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 import { createStorySound, type StorySound } from "@/lib/story-sound";
+import { useEngine } from "@/lib/use-engine";
 
 // Fold 4 (story variant): person. Would I want to work with them?
 // One sideways strip through three cities, with something to play with on most

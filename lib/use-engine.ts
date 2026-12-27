@@ -5,10 +5,11 @@ import {
   playEngineClip,
 } from "@/lib/engine-clip";
 
-// The whole bike card is the throttle, and it plays the real recording
-// (lib/engine-clip.ts). A tap gives one rev, a hold keeps revving, and letting
-// go finishes the rev it is in. Writes --rev (0 to 1) and --jolt (-1 to 1) on
-// `target`. /preview/v5.5 keeps the made-up engine in lib/engine-sound.ts.
+// The GT650 throttle, playing the real recording (lib/engine-clip.ts). Used by
+// the bike card on /preview/v5.6 and the handlebar dot on v5.4 and v5.5
+// (components/throttle.tsx). A tap gives one rev, a hold keeps revving, and
+// letting go finishes the rev it is in. While it sounds, `target` carries
+// data-live, --rev (0 to 1) and --jolt (-1 to 1).
 
 // A finger that starts a swipe on the card should not rev the bike.
 const SWIPE_MS = 130;
@@ -37,6 +38,7 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
       held = false;
       target.current?.style.removeProperty("--rev");
       target.current?.style.removeProperty("--jolt");
+      target.current?.removeAttribute("data-live");
     };
     closeRef.current = () => {
       stop();
@@ -71,6 +73,7 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
       if (!buffer || !ctx || mine !== turn) return;
       clip = playEngineClip(ctx, buffer);
       if (!held) clip.release();
+      target.current?.setAttribute("data-live", "true");
       frame = requestAnimationFrame(run);
     };
 

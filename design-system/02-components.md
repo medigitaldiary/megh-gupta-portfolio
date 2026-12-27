@@ -288,7 +288,7 @@ Three CTA tiers. Primary and secondary are `<Button>` and `<ButtonLink>` in `com
 
 | | |
 |---|---|
-| **Files** | `components/about-story/` (`index.tsx` strip and travel, `cards.tsx`, `silhouettes.tsx`, `use-engine.ts`), `lib/story-sound.ts`, `lib/engine-clip.ts`, `public/audio/gt650-revs.mp3`, `.story-*` in `app/globals.css`, scenes in `public/images/about/story/`. |
+| **Files** | `components/about-story/` (`index.tsx` strip and travel, `cards.tsx`, `silhouettes.tsx`), `lib/use-engine.ts`, `lib/story-sound.ts`, `lib/engine-clip.ts`, `public/audio/gt650-revs.mp3`, `.story-*` in `app/globals.css`, scenes in `public/images/about/story/`. |
 | **Anatomy** | Header row as on §12b: eyebrow, H2 "A bit about me." and two bio paragraphs. Below it a full-bleed strip on a two-row grid (small, big, wide 1.42, tall 0.82; `--h` clamps 20rem to 33.75rem, gap 12px / 16px, radius 18px), both ends fading out over 6%. The first card opens in line with the heading. Below the cards, a skyline per city, a pine road and one traveller. Last row: lead-out left, Pause / Play right. |
 | **Loop** | The set is drawn twice. Near either end the scroll jumps by one set width. Copy two is `aria-hidden` with no Tab stops. |
 | **Travel** | Swipe, mouse drag (a drag never counts as a tap), wheel, arrow keys on the focused strip. Otherwise it drifts right to left, one loop in 100s. It holds under a mouse, keyboard focus or a finger (plus 4s), while the engine sounds, off screen, and on Pause. |

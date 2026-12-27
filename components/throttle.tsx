@@ -1,107 +1,31 @@
 "use client";
 
 import { type KeyboardEvent, useEffect, useRef } from "react";
-import {
-  type EngineSound,
-  IDLE_RPM,
-  startEngine,
-  TOP_RPM,
-} from "@/lib/engine-sound";
+import { useEngine } from "@/lib/use-engine";
 
-// Press and hold the dot on the handlebar and the engine revs. It is silent
-// until someone presses, and fades out about two seconds after they let go.
-// `--rev` (0 to 1) on the button drives the glow around the dot. `data-live`
-// holds the drifting strip still while there is sound.
-
-// Shortest rev, so a quick tap still gives a proper blip.
-const TAP_MS = 420;
-// Phones allow sound only once the first touch ends, so that touch is
-// followed by a longer blip instead of silence.
-const UNLOCK_MS = 1100;
-
-let sharedContext: AudioContext | null = null;
+// Press and hold the dot on the handlebar and the GT650 revs, from a real
+// recording. It is silent until someone presses, and finishes the rev it is in
+// when they let go. `--rev` (0 to 1) on the button drives the glow around the
+// dot. `data-live` holds the drifting strip still while there is sound.
 
 const isPressKey = (e: KeyboardEvent) => e.key === " " || e.key === "Enter";
 
 export function Throttle({ duplicate }: { duplicate: boolean }) {
   const button = useRef<HTMLButtonElement>(null);
-  const engine = useRef<EngineSound | null>(null);
-  const frame = useRef(0);
-  const letGo = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const state = useRef({ held: false, rpm: IDLE_RPM, load: 0, since: 0 });
+  const { load, press, release, tap } = useEngine(button);
 
-  const silence = () => {
-    cancelAnimationFrame(frame.current);
-    clearTimeout(letGo.current);
-    engine.current?.stop();
-    engine.current = null;
-    state.current.held = false;
-    button.current?.style.removeProperty("--rev");
-    button.current?.removeAttribute("data-live");
-  };
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `silence` only touches refs; run once.
+  // Have the recording ready by the time the fold is on screen.
   useEffect(() => {
-    const onHide = () => {
-      if (document.hidden) silence();
-    };
-    document.addEventListener("visibilitychange", onHide);
-    return () => {
-      document.removeEventListener("visibilitychange", onHide);
-      silence();
-    };
-  }, []);
-
-  const press = () => {
-    sharedContext ??= new AudioContext();
-    void sharedContext.resume();
-    clearTimeout(letGo.current);
-    const s = state.current;
-    s.held = true;
-    s.since = performance.now();
-    if (engine.current) return;
-
-    engine.current = startEngine(sharedContext);
-    s.rpm = IDLE_RPM;
-    s.load = 0;
-    button.current?.setAttribute("data-live", "true");
-    let last = performance.now();
-    let resting = 0;
-    const run = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
-      last = now;
-      const goal = s.held ? TOP_RPM : IDLE_RPM;
-      s.rpm += (goal - s.rpm) * (1 - Math.exp(-dt / (s.held ? 0.55 : 0.5)));
-      // Bounce off the rev limiter.
-      if (s.held && s.rpm > TOP_RPM - 120) s.rpm -= 260 * Math.random();
-      s.load += ((s.held ? 1 : 0) - s.load) * (1 - Math.exp(-dt / 0.08));
-      const revs = Math.max(0, (s.rpm - IDLE_RPM) / (TOP_RPM - IDLE_RPM));
-      resting = !s.held && revs < 0.03 ? resting + dt : 0;
-      const volume = 1 - Math.max(0, resting - 0.5) / 0.7;
-      if (volume <= 0) {
-        silence();
-        return;
-      }
-      engine.current?.set(s.rpm, s.load, volume);
-      button.current?.style.setProperty("--rev", revs.toFixed(3));
-      frame.current = requestAnimationFrame(run);
-    };
-    frame.current = requestAnimationFrame(run);
-  };
-
-  const release = () => {
-    const s = state.current;
-    if (!s.held) return;
-    const locked = sharedContext?.state !== "running";
-    void sharedContext?.resume();
-    const wait = locked
-      ? UNLOCK_MS
-      : Math.max(0, TAP_MS - (performance.now() - s.since));
-    clearTimeout(letGo.current);
-    letGo.current = setTimeout(() => {
-      s.held = false;
-    }, wait);
-  };
+    const fold = button.current?.closest("section");
+    if (!fold) return;
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      load();
+      watcher.disconnect();
+    });
+    watcher.observe(fold);
+    return () => watcher.disconnect();
+  }, [load]);
 
   return (
     <button
@@ -113,7 +37,7 @@ export function Throttle({ duplicate }: { duplicate: boolean }) {
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        press();
+        press(false);
       }}
       // Keeps a click from taking focus, which would hold the strip for good.
       onMouseDown={(e) => e.preventDefault()}
@@ -125,7 +49,7 @@ export function Throttle({ duplicate }: { duplicate: boolean }) {
       onKeyDown={(e) => {
         if (!isPressKey(e)) return;
         e.preventDefault();
-        if (!e.repeat) press();
+        if (!e.repeat) press(false);
       }}
       onKeyUp={(e) => {
         if (!isPressKey(e)) return;
@@ -134,9 +58,7 @@ export function Throttle({ duplicate }: { duplicate: boolean }) {
       }}
       // Screen readers send a click with no pointer or key behind it.
       onClick={(e) => {
-        if (e.detail !== 0) return;
-        press();
-        release();
+        if (e.detail === 0) tap(true);
       }}
       className="bento-throttle pointer-events-none absolute bottom-0 left-0 h-[64%] w-[66%] select-none rounded-[18px] text-fg"
     >

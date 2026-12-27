@@ -1,6 +1,6 @@
 // Sounds for the About story strip, all made in the browser: no audio files.
 // Nothing exists until wake() runs inside a tap or a key press, which is the
-// only time a browser allows sound. The bike uses lib/engine-sound.ts.
+// only time a browser allows sound. The bike uses lib/engine-clip.ts.
 
 export type Mix = { sound: number; crowd: number };
 
