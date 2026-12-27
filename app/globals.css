@@ -428,6 +428,26 @@ section {
 .bento-blend {
   animation: bento-blend 9s ease-in-out infinite;
 }
+/* Live dot on the countdown card: a ring grows out of it and fades. */
+.bento-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: inherit;
+  animation: bento-live 2s ease-out infinite;
+}
+@keyframes bento-live {
+  from {
+    opacity: 0.8;
+  }
+  80%,
+  to {
+    scale: 3;
+    opacity: 0;
+  }
+}
+.bento-marquee[data-paused="true"] .bento-live::after,
 .bento-marquee[data-paused="true"] .bento-blend {
   animation-play-state: paused;
 }
@@ -456,7 +476,8 @@ section {
   .bento-track {
     animation: none;
   }
-  .bento-blend {
+  .bento-blend,
+  .bento-live::after {
     animation: none;
     opacity: 0;
   }

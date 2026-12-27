@@ -29,7 +29,7 @@ type Card =
   | { kind: "split"; photo: Photo; words: [string, string, string] }
   | { kind: "inset"; photo: Photo; caption: string }
 
-  /** Calendar page that counts down the days to `date` (YYYY-MM-DD, India time). */
+  /** Calendar page that counts down live to `date` (YYYY-MM-DD, India time). */
   | { kind: "countdown"; label: string; date: string }
   /** Holds a slot for a photo Megh has yet to send. Swap for `photo` before launch. */
   | { kind: "placeholder"; label: string };
@@ -214,43 +214,44 @@ function Fill({ photo, sizes }: { photo: Photo; sizes: string }) {
   );
 }
 
-const DAY = 86_400_000;
-
-// Whole days from today to `date`, both read as calendar days in India.
-function daysUntil(date: string) {
-  const today = new Date().toLocaleDateString("en-CA", {
-    timeZone: "Asia/Kolkata",
-  });
-  return Math.round((Date.parse(date) - Date.parse(today)) / DAY);
+// Seconds left until `date` begins, midnight in India.
+function secondsUntil(date: string) {
+  return Math.floor((Date.parse(`${date}T00:00:00+05:30`) - Date.now()) / 1000);
 }
 
 // The page is prerendered, so the count is worked out in the browser. Before
 // that, and once the day has passed, the page shows the plain date.
 function Countdown({ date }: { date: string }) {
-  const [days, setDays] = useState<number | null>(null);
+  const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    const tick = () => setDays(daysUntil(date));
+    const tick = () => setLeft(secondsUntil(date));
     tick();
-    const timer = setInterval(tick, 60_000);
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [date]);
 
+  const counting = left !== null && left > 0;
+  const raceDay = left !== null && left <= 0 && left > -86_400;
+  const days = counting ? Math.floor(left / 86_400) : 0;
+  const pad = (n: number) => String(n).padStart(2, "0");
   const day = new Date(date);
-  const month = (style: "short" | "long") =>
-    day.toLocaleDateString("en-GB", { month: style, timeZone: "UTC" });
-  const counting = days !== null && days > 0;
   const line = counting
-    ? `${days === 1 ? "day" : "days"} to ${day.getUTCDate()} ${month("short")}`
-    : days === 0
+    ? `${pad(Math.floor(left / 3600) % 24)}h ${pad(Math.floor(left / 60) % 60)}m ${pad(left % 60)}s`
+    : raceDay
       ? "Race day"
-      : month("long");
+      : day.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center">
       <span className="font-display text-4xl leading-none tracking-[-0.04em] text-fg tabular-nums md:text-5xl">
         {counting ? days : day.getUTCDate()}
+        {counting && (
+          <span className="ml-1 font-mono text-[9px] uppercase tracking-normal md:text-[11px]">
+            {days === 1 ? "day" : "days"}
+          </span>
+        )}
       </span>
-      <span className="mt-1 whitespace-nowrap font-mono text-[9px] uppercase text-fg md:mt-1.5 md:text-[11px]">
+      <span className="mt-1 whitespace-nowrap font-mono text-[9px] uppercase text-fg tabular-nums md:mt-1.5 md:text-[11px]">
         {line}
       </span>
     </div>
@@ -407,15 +408,11 @@ function CardBody({
     case "countdown":
       return (
         <div className={`absolute inset-0 flex flex-col ${cream}`}>
-          <div className="tone-pine relative bg-bg pt-3 pb-1.5 text-center font-mono text-[9px] uppercase tracking-[0.12em] text-fg md:pt-5 md:pb-2.5 md:text-[11px]">
-            {/* Two punch holes: reads as a page on a wall calendar. */}
+          <div className="tone-pine bg-bg py-2 text-center font-mono text-[9px] uppercase tracking-[0.12em] text-fg md:py-3 md:text-[11px]">
+            {/* A soft pulse, like a live signal. */}
             <span
               aria-hidden="true"
-              className="tone-oat absolute top-1 left-1/4 size-1.5 rounded-full bg-bg md:top-2 md:size-2"
-            />
-            <span
-              aria-hidden="true"
-              className="tone-oat absolute top-1 right-1/4 size-1.5 rounded-full bg-bg md:top-2 md:size-2"
+              className="bento-live relative mr-1.5 inline-block size-1 rounded-full bg-highlight align-middle md:size-1.5"
             />
             {card.label}
           </div>
