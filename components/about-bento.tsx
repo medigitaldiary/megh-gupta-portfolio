@@ -239,10 +239,26 @@ function DoneGoal({ children }: { children: string }) {
     <s
       ref={ref}
       data-struck={struck}
-      className="bento-done relative inline-block whitespace-nowrap no-underline"
+      className="bento-done relative inline-block whitespace-nowrap font-hand text-[1.125rem] leading-[1.1] no-underline md:text-[1.4375rem]"
     >
       <span className="sr-only">Done: </span>
       {children}
+      {/* A slightly uneven pen stroke, so the line matches the handwriting. */}
+      <svg
+        viewBox="0 0 100 20"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute top-0 -left-[4%] h-full w-[108%] overflow-visible"
+      >
+        <path
+          d="M1 11.5C22 8.5 40 11.5 58 9.6S86 8.6 99 9.8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
     </s>
   );
 }
