@@ -67,7 +67,7 @@
   /* Geist — one typeface for display and body. --font-display and
      --font-sans both resolve to Geist Sans so every utility
      (font-display, font-sans) renders in the same face. Kalam stays on
-     --font-hand for the hero greeting and the bento's crossed-off goal. */
+     --font-hand for the hero greeting and the two notes on the bento bike card. */
   --font-display: var(--font-geist-sans);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -420,6 +420,7 @@ section {
 }
 .bento-marquee:hover .bento-track,
 .bento-marquee:focus-within .bento-track,
+.bento-marquee:has([data-live="true"]) .bento-track,
 .bento-marquee[data-paused="true"] .bento-track {
   animation-play-state: paused;
 }
@@ -455,6 +456,28 @@ section {
     opacity: 0;
   }
 }
+/* Throttle dot on the bike card: pulses at rest, glows with the revs. */
+.bento-throttle-dot {
+  box-shadow: 0 0 0 calc(2px + var(--rev, 0) * 9px)
+    color-mix(in oklab, currentColor 45%, transparent);
+}
+.bento-throttle-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  animation: bento-live 2.2s ease-out infinite;
+}
+.bento-throttle[data-live="true"] .bento-throttle-dot::after {
+  animation: none;
+  opacity: 0;
+}
+.bento-throttle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+}
+.bento-marquee[data-paused="true"] .bento-throttle-dot::after,
 .bento-marquee[data-paused="true"] .bento-live::after,
 .bento-marquee[data-paused="true"] .bento-blend {
   animation-play-state: paused;
@@ -485,6 +508,7 @@ section {
     animation: none;
   }
   .bento-blend,
+  .bento-throttle-dot::after,
   .bento-live::after {
     animation: none;
     opacity: 0;

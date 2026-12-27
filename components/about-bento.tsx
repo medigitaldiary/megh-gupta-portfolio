@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
+import { Throttle } from "@/components/throttle";
 
 // Fold 4 (bento variant): person. Would I want to work with them?
 // A row of mixed-size cards drifts right to left on a loop, the way a
@@ -25,6 +26,8 @@ type Card =
       note?: string;
       /** The note is a finished goal: a line draws through it. */
       done?: boolean;
+      /** Press-and-hold engine sound, pinned to the handlebar in the bike photo. */
+      throttle?: boolean;
     }
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
   | { kind: "type"; label: string; thumbs?: Photo[] }
@@ -167,9 +170,9 @@ const COLUMNS: Column[] = [
     card: {
       kind: "photo",
       photo: P.bike,
-      title: "GT650",
       note: "Own a GT650",
       done: true,
+      throttle: true,
     },
   },
   {
@@ -338,10 +341,13 @@ function CardBody({
   card,
   big,
   onPine,
+  duplicate = false,
 }: {
   card: Card;
   big: boolean;
   onPine: boolean;
+  /** Second copy of the strip: hidden from screen readers and the Tab key. */
+  duplicate?: boolean;
 }) {
   const { ink, cream } = surfaces(onPine);
   const sizes = big
@@ -379,6 +385,7 @@ function CardBody({
               >
                 {card.title}
               </span>
+              {card.throttle && <Throttle duplicate={duplicate} />}
             </div>
           )}
         </>
@@ -492,12 +499,22 @@ function Strip({ copy, onPine }: { copy: number; onPine: boolean }) {
         <li key={col.id} className="shrink-0">
           {col.size === "big" && (
             <Frame className="size-[var(--h)]">
-              <CardBody card={col.card} big onPine={onPine} />
+              <CardBody
+                card={col.card}
+                big
+                onPine={onPine}
+                duplicate={copy > 0}
+              />
             </Frame>
           )}
           {col.size === "wide" && (
             <Frame className="h-[var(--h)] w-[calc(var(--h)*1.5)]">
-              <CardBody card={col.card} big onPine={onPine} />
+              <CardBody
+                card={col.card}
+                big
+                onPine={onPine}
+                duplicate={copy > 0}
+              />
             </Frame>
           )}
           {col.size === "stack" && (
