@@ -27,11 +27,9 @@ type Card =
   | { kind: "places"; places: [string, string, string] }
   | { kind: "split"; photo: Photo; words: [string, string, string] }
   | { kind: "inset"; photo: Photo; caption: string }
-  | {
-      kind: "pattern";
-      label: string /** Scallops hang from the top. */;
-      flip?: boolean;
-    };
+  | { kind: "pattern"; label: string }
+  /** Holds a slot for a photo Megh has yet to send. Swap for `photo` before launch. */
+  | { kind: "placeholder"; label: string };
 
 type Shape =
   | { size: "big"; card: Card }
@@ -77,6 +75,26 @@ const P = {
   lilac: {
     src: "/images/about/lilac-suit.webp",
     alt: "Megh in a lilac suit on stone stairs.",
+    position: "50% 0%",
+  },
+  lilacAdjust: {
+    src: "/images/about/lilac-suit-adjust.webp",
+    alt: "Megh adjusting the jacket of a lilac suit.",
+    position: "50% 20%",
+  },
+  nehru: {
+    src: "/images/about/evening-nehru.webp",
+    alt: "Megh in a blue Nehru jacket under string lights on a Diwali evening.",
+    position: "50% 25%",
+  },
+  gym: {
+    src: "/images/about/gym.webp",
+    alt: "Megh taking a mirror photo in a gym.",
+    position: "50% 30%",
+  },
+  wedding: {
+    src: "/images/about/wedding-tent.webp",
+    alt: "Megh in a cream kurta and sunglasses at a wedding tent.",
     position: "50% 30%",
   },
   festive: {
@@ -86,31 +104,74 @@ const P = {
   },
 } satisfies Record<string, Photo>;
 
-// Shared cards: the strip repeats these twice, per Megh's Figma edit.
-const LILAC_STACK = {
-  size: "stack",
-  top: { kind: "photo", photo: P.lilac },
-  bottom: {
-    kind: "inset",
-    photo: P.camera,
-    caption: "Shooting the days I actually want to keep.",
-  },
-} satisfies Shape;
-
-const HYROX_CARD = {
-  size: "big",
-  card: {
-    kind: "photo",
-    photo: P.hyrox,
-    title: "HYROX",
-    note: "Delhi done. Noida next",
-  },
-} satisfies Shape;
-
-// Twelve frames, in the order of Megh's Figma edit.
+// Twelve frames in story order: Lucknow (1 to 3), Goa (4 to 8), Bangalore
+// (9 to 12), then the loop starts again. Each photo sits in the chapter it was
+// taken in. The strip carries no year or chapter labels on purpose.
 const COLUMNS: Column[] = [
+  // Lucknow
   {
-    id: "bike",
+    id: "lucknow-style",
+    size: "big",
+    card: {
+      kind: "photo",
+      photo: P.lilac,
+      title: "Lucknow",
+    },
+  },
+  {
+    id: "lucknow-suit",
+    size: "stack",
+    top: { kind: "photo", photo: P.lilacAdjust },
+    bottom: { kind: "type", label: "Grew up here. Fashion came early" },
+  },
+  {
+    id: "lucknow-guitar",
+    size: "stack",
+    top: { kind: "type", label: "Learned guitar here" },
+    bottom: { kind: "places", places: ["Lucknow", "Goa", "Bangalore"] },
+  },
+  // Goa
+  {
+    id: "goa-convocation",
+    size: "big",
+    card: {
+      kind: "framed",
+      photo: P.goa,
+      top: "BITS Pilani",
+      bottom: "Goa campus",
+    },
+  },
+  {
+    id: "goa-open-mic",
+    size: "stack",
+    top: { kind: "photo", photo: P.guitar },
+    bottom: { kind: "type", label: "Open mics and Backstage" },
+  },
+  {
+    id: "goa-studio",
+    size: "wide",
+    card: {
+      kind: "split",
+      photo: P.studio,
+      words: ["Train", "Perform", "Travel"],
+    },
+  },
+  {
+    id: "goa-trips",
+    size: "stack",
+    top: { kind: "photo", photo: P.horse },
+    // TODO: swap for the photo of Megh and three friends on a Goa trip.
+    bottom: { kind: "placeholder", label: "Goa friends, photo to come" },
+  },
+  {
+    id: "goa-diwali",
+    size: "stack",
+    top: { kind: "photo", photo: P.nehru },
+    bottom: { kind: "pattern", label: "Diwali" },
+  },
+  // Bangalore
+  {
+    id: "bangalore-bike",
     size: "big",
     card: {
       kind: "photo",
@@ -119,52 +180,32 @@ const COLUMNS: Column[] = [
       note: "New cities at my own pace",
     },
   },
-  { id: "lilac-1", ...LILAC_STACK },
   {
-    id: "off-clock",
+    id: "bangalore-off-clock",
     size: "stack",
     top: {
       kind: "type",
       label: "Off the clock",
-      thumbs: [P.horse, P.camera, P.festive],
+      thumbs: [P.gym, P.festive, P.wedding],
+    },
+    bottom: {
+      kind: "inset",
+      photo: P.camera,
+      caption: "Rode the bike to Pondicherry.",
     },
   },
   {
-    id: "goa",
+    id: "bangalore-hyrox",
     size: "big",
     card: {
-      kind: "framed",
-      photo: P.goa,
-      top: "2020 - 2025",
-      bottom: "BITS Goa",
+      kind: "photo",
+      photo: P.hyrox,
+      title: "HYROX",
+      note: "Delhi done. Noida next",
     },
   },
   {
-    id: "guitar",
-    size: "stack",
-    top: { kind: "photo", photo: P.guitar, title: "Guitar" },
-    bottom: { kind: "places", places: ["Bangalore", "Goa", "Delhi"] },
-  },
-  {
-    id: "read-run-build",
-    size: "wide",
-    card: { kind: "split", photo: P.studio, words: ["Read", "Run", "Build"] },
-  },
-  { id: "lilac-2", ...LILAC_STACK },
-  {
-    id: "pattern",
-    size: "stack",
-    bottom: { kind: "pattern", label: "Wedding season" },
-  },
-  { id: "hyrox-1", ...HYROX_CARD },
-  {
-    id: "pattern-flipped",
-    size: "stack",
-    top: { kind: "pattern", label: "Wedding season", flip: true },
-  },
-  { id: "hyrox-2", ...HYROX_CARD },
-  {
-    id: "fintech-ai",
+    id: "bangalore-work",
     size: "stack",
     bottom: { kind: "type", label: "Fintech × AI tooling" },
   },
@@ -245,7 +286,10 @@ function CardBody({
               <span
                 className={`font-display leading-none tracking-[-0.04em] text-fg ${
                   big
-                    ? "text-[2.75rem] md:text-[4.5rem]"
+                    ? // Seven letters is the longest word that fits, one step down.
+                      (card.title?.length ?? 0) > 6
+                      ? "text-[2.5rem] md:text-[4rem]"
+                      : "text-[2.75rem] md:text-[4.5rem]"
                     : "text-2xl md:text-4xl"
                 }`}
               >
@@ -336,12 +380,18 @@ function CardBody({
           </span>
         </div>
       );
+    case "placeholder":
+      return (
+        <div className="absolute inset-0 flex items-center justify-center rounded-[18px] border-2 border-fg-muted border-dashed p-3">
+          <span className="text-center font-mono text-[9px] uppercase leading-relaxed tracking-[0.12em] text-fg-muted md:text-[11px]">
+            {card.label}
+          </span>
+        </div>
+      );
     case "pattern":
       return (
         <div className={`absolute inset-0 ${cream}`}>
-          <span
-            className={`absolute left-0 w-full text-center font-mono text-[9px] uppercase tracking-[0.16em] text-fg md:text-[11px] ${card.flip ? "bottom-2 md:bottom-3" : "top-2 md:top-3"}`}
-          >
+          <span className="absolute top-2 left-0 w-full text-center font-mono text-[9px] uppercase tracking-[0.16em] text-fg md:top-3 md:text-[11px]">
             {card.label}
           </span>
           {/* Scallops: rows of half-discs, drawn in currentColor (pine). */}
@@ -349,7 +399,7 @@ function CardBody({
             aria-hidden="true"
             viewBox="0 0 96 60"
             preserveAspectRatio="xMidYMax slice"
-            className={`absolute inset-x-0 h-3/5 w-full text-fg ${card.flip ? "top-0 rotate-180" : "bottom-0"}`}
+            className="absolute inset-x-0 bottom-0 h-3/5 w-full text-fg"
           >
             {[0, 1, 2].map((row) =>
               [0, 1, 2, 3, 4].map((col) => (
