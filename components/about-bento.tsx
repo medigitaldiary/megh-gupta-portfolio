@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
+import { PlacePin } from "@/components/place-pin";
 import { Throttle } from "@/components/throttle";
 
 // Fold 4 (bento variant): person. Would I want to work with them?
@@ -24,6 +25,8 @@ type Card =
       /** Big word top-left, small line bottom-right. */
       title?: string;
       note?: string;
+      /** Where it was taken, with a small map pin, bottom-left. */
+      place?: string;
       /** The note is a finished goal: a line draws through it. */
       done?: boolean;
       /** Press-and-hold engine sound, pinned to the handlebar in the bike photo. */
@@ -173,7 +176,7 @@ const COLUMNS: Column[] = [
   {
     id: "goa-diwali",
     size: "stack",
-    top: { kind: "photo", photo: P.street },
+    top: { kind: "photo", photo: P.street, place: "Fontainhas, Panaji" },
     bottom: { kind: "photo", photo: P.nehru },
   },
   // Bangalore
@@ -374,6 +377,14 @@ function CardBody({
           {card.blend && (
             <div aria-hidden="true" className="bento-blend absolute inset-0">
               <Fill photo={{ ...card.blend, alt: "" }} sizes={sizes} />
+            </div>
+          )}
+          {card.place && (
+            <div
+              // Small card, small type: a darker foot than SCRIM, and no top.
+              className="tone-pine absolute inset-0 flex items-end bg-[linear-gradient(180deg,rgba(31,59,46,0)_35%,rgba(31,59,46,0.8)_72%,rgba(31,59,46,0.92)_100%)] p-2 text-[10px] text-fg leading-tight md:whitespace-nowrap md:p-2.5 md:text-[11px]"
+            >
+              <PlacePin>{card.place}</PlacePin>
             </div>
           )}
           {(card.title || card.note) && (

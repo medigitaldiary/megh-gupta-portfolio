@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BikeRider, Horse } from "@/components/about-story/silhouettes";
+import { PlacePin } from "@/components/place-pin";
 
 // The cards of the story strip. The strip is drawn twice so it can loop, and
 // both copies read the same `story` state, so they never disagree. `copy` 1
@@ -441,17 +442,22 @@ function PhotoCard({
   alt,
   position,
   caption,
+  place = false,
 }: {
   src: string;
   alt: string;
   position: string;
   caption: string;
+  /** The caption names a place: give it a map pin. */
+  place?: boolean;
 }) {
   return (
     <div className={`tone-pine ${CARD} ${SHAPE.small} text-fg`}>
       <Photo src={src} alt={alt} sizes={SIZES.small} position={position} />
       <span className={`absolute inset-0 ${SCRIM_FOOT}`} />
-      <span className={CAPTION}>{caption}</span>
+      <span className={CAPTION}>
+        {place ? <PlacePin>{caption}</PlacePin> : caption}
+      </span>
     </div>
   );
 }
@@ -479,7 +485,8 @@ export const Street = () => (
     src="goa-street"
     alt="Megh with a crochet tote bag, between a yellow and a blue Goan house."
     position="50% 60%"
-    caption="Off duty in Goa"
+    caption="Fontainhas, Panaji"
+    place
   />
 );
 
