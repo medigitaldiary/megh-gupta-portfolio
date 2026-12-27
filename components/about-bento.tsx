@@ -81,15 +81,10 @@ const P = {
     alt: "Megh in a blue kurta and Nehru jacket under string lights on a Diwali evening at BITS Goa.",
     position: "50% 25%",
   },
-  festive: {
-    src: "/images/about/festive-kurta-crop.webp",
-    alt: "Megh in a green kurta at a wedding.",
-    position: "50% 10%",
-  },
-  wedding: {
-    src: "/images/about/wedding-tent.webp",
-    alt: "Megh in a cream kurta and sunglasses at a wedding tent.",
-    position: "50% 15%",
+  camera: {
+    src: "/images/about/camera.webp",
+    alt: "Megh taking a mirror self-portrait with a camera, wearing a red bandana.",
+    position: "50% 35%",
   },
   lilacAdjust: {
     src: "/images/about/lilac-suit-adjust.webp",
@@ -178,9 +173,14 @@ const COLUMNS: Column[] = [
     },
   },
   {
-    id: "bangalore-wedding",
+    // From the Pondicherry bike trip, so it sits beside the GT650.
+    id: "bangalore-camera",
     size: "stack",
-    top: { kind: "photo", photo: P.festive, blend: P.wedding },
+    top: {
+      kind: "inset",
+      photo: P.camera,
+      caption: "Shooting the days I actually want to keep.",
+    },
   },
   {
     id: "bangalore-hyrox",
