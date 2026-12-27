@@ -38,7 +38,7 @@ import { createStorySound, type StorySound } from "@/lib/story-sound";
 // Fold 4 (story variant): person. Would I want to work with them?
 // One sideways strip through three cities, with something to play with on most
 // cards and a road under it. The visitor moves it: swipe, drag, arrow keys,
-// or the city buttons. It never moves by itself.
+// or the two arrow buttons. It never moves by itself.
 // The strip is drawn twice, so it loops: near either end we jump by exactly
 // one set, which looks identical. Sound starts only from a tap or a key.
 
@@ -126,6 +126,7 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
   const [chapter, setChapter] = useState(0);
   const [visible, setVisible] = useState(false);
 
+  const header = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const firstSet = useRef<HTMLUListElement>(null);
@@ -201,8 +202,8 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
 
     const sync = () => {
       const width = set.offsetWidth;
-      if (el.scrollLeft > width + 60) jump(-1);
-      // Never rest at the very start, or there is nowhere left to swipe to.
+      // Only at the true ends, so a jump never cuts a glide short.
+      if (el.scrollLeft > el.scrollWidth - el.clientWidth - 2) jump(-1);
       else if (el.scrollLeft < 1) jump(1);
       const x = el.scrollLeft;
       const moved = x - last.current;
@@ -234,6 +235,13 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
         );
       }
     };
+    // Open with the first card in line with the heading, and the end of the
+    // loop already fading out on its left.
+    const text = header.current?.firstElementChild?.getBoundingClientRect();
+    const inset = Math.min(text?.left ?? 0, window.innerWidth * 0.12);
+    el.scrollLeft = set.offsetWidth - inset;
+    last.current = el.scrollLeft;
+
     el.addEventListener("scroll", sync, { passive: true });
     const resize = new ResizeObserver(sync);
     resize.observe(set);
@@ -253,8 +261,15 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
   const step = (direction: 1 | -1) => {
     const el = strip.current;
     if (!el) return;
-    if (direction < 0 && el.scrollLeft < 620) jump(1);
-    travelTo(el.scrollLeft + direction * Math.min(el.clientWidth * 0.8, 620));
+    const by = Math.min(el.clientWidth * 0.8, 620);
+    // Make room first, so the whole glide fits before the end.
+    if (direction < 0 && el.scrollLeft < by + 2) jump(1);
+    if (
+      direction > 0 &&
+      el.scrollLeft + by > el.scrollWidth - el.clientWidth - 4
+    )
+      jump(-1);
+    travelTo(el.scrollLeft + direction * by);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -329,52 +344,49 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="overflow-hidden pt-20 pb-10 md:pt-24 md:pb-14"
+      className="overflow-hidden py-24 md:py-32"
     >
       {/* Fold 4: person. Would I want to work with them? */}
-      <div
-        data-reveal
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-4 px-6 md:px-8"
-      >
-        <h2
-          id="about-heading"
-          className="font-display text-3xl text-fg leading-[1.1] tracking-tight md:text-5xl"
+      <div ref={header} className="mx-auto max-w-6xl px-6 md:px-8">
+        <div
+          data-reveal
+          className="grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12"
         >
-          About me
-        </h2>
-        <nav
-          aria-label="Chapters"
-          className="-mx-3 flex items-center gap-1 max-sm:w-[calc(100%+1.5rem)] sm:mx-0"
-        >
-          {CITIES.map((city, i) => (
-            <button
-              key={city.name}
-              type="button"
-              aria-current={chapter === i ? "true" : undefined}
-              onClick={() => travelTo(chapterStarts()[i])}
-              className="min-h-11 cursor-pointer rounded-full px-3 text-fg text-sm transition-colors duration-150 hover:bg-bg-elevated focus-visible:outline-2 focus-visible:outline-fg focus-visible:outline-offset-2 aria-[current]:bg-accent aria-[current]:text-accent-fg sm:px-4 sm:text-base"
+          <div>
+            <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-fg-muted">
+              <span data-hl-word>
+                {flow?.index ? `${flow.index} · About` : "About"}
+              </span>
+            </p>
+            <h2
+              id="about-heading"
+              className="font-display text-3xl leading-[1.1] tracking-tight text-fg md:text-5xl"
             >
-              {city.name}
-            </button>
-          ))}
-          <IconButton
-            size="lg"
-            aria-label="Previous"
-            onClick={() => step(-1)}
-            className="ml-auto sm:ml-2"
-          >
-            <Arrow back />
-          </IconButton>
-          <IconButton size="lg" aria-label="Next" onClick={() => step(1)}>
-            <Arrow />
-          </IconButton>
-        </nav>
+              A bit about me.
+            </h2>
+          </div>
+          <div className="space-y-4 text-base leading-[1.6] text-fg-muted">
+            <p>
+              I&apos;m a product manager at the fintech × AI-tooling
+              intersection. Founding PM at BondScanner, where I&apos;m making
+              the retail bond market feel less like a spreadsheet and more like
+              an app. Before that, platform PM at Ultra: growth loops and
+              reinvestment that added a real ₹50cr of AUM.
+            </p>
+            <p>
+              Financial products in India still feel hostile to the person using
+              them. That&apos;s the fix I keep chasing. Outside work: I read too
+              much, run in Bangalore weather badly, and vibe-code the tools I
+              wish existed.
+            </p>
+          </div>
+        </div>
       </div>
 
       <div
         ref={stage}
         data-reveal
-        className="story-stage relative mt-6 [--g:0.75rem] [--h:clamp(20rem,min(58svh,86vw),33.75rem)] md:mt-8 md:[--g:1rem]"
+        className="story-stage relative mt-12 [--g:0.75rem] [--h:clamp(20rem,min(58svh,86vw),33.75rem)] md:mt-16 md:[--g:1rem]"
       >
         {/* biome-ignore lint/a11y/useSemanticElements: a scroll area, not a form group. */}
         <div
@@ -439,11 +451,29 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
         </div>
       </div>
 
-      {flow?.leadOut && (
-        <div className="mx-auto max-w-6xl px-6 md:px-8">
-          <FoldLeadOut {...flow.leadOut} className="mt-6 md:mt-8" />
+      <div className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 md:mt-8 md:px-8">
+        {flow?.leadOut ? (
+          <FoldLeadOut {...flow.leadOut} className="" />
+        ) : (
+          <span />
+        )}
+        <div className="flex gap-2">
+          <IconButton
+            size="lg"
+            aria-label="Move the strip back"
+            onClick={() => step(-1)}
+          >
+            <Arrow back />
+          </IconButton>
+          <IconButton
+            size="lg"
+            aria-label="Move the strip forward"
+            onClick={() => step(1)}
+          >
+            <Arrow />
+          </IconButton>
         </div>
-      )}
+      </div>
     </section>
   );
 }

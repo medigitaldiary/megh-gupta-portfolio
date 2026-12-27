@@ -528,6 +528,16 @@ section {
    The strip writes --road, --turn (scroll) and --rev, --jolt (throttle) on
    .story-stage. Reduced motion: every movement below is off, the taps still
    change what a card shows. Explicit ask, 27 Dec 2026. */
+/* Both ends melt into the page, road and skyline included, as on v5.5. */
+.story-stage {
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+}
 .story-strip {
   scrollbar-width: none;
   cursor: grab;
