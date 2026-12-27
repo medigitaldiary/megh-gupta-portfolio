@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 
 // Fold 4 (bento variant): person. Would I want to work with them?
@@ -23,12 +23,13 @@ type Card =
       /** Big word top-left, small line bottom-right. */
       title?: string;
       note?: string;
+      /** The note is a finished goal: a line draws through it. */
+      done?: boolean;
     }
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
   | { kind: "type"; label: string; thumbs?: Photo[] }
   | { kind: "split"; photo: Photo; words: [string, string, string] }
   | { kind: "inset"; photo: Photo; caption: string }
-
   /** Calendar page that counts down live to `date` (YYYY-MM-DD, India time). */
   | { kind: "countdown"; label: string; date: string }
   /** Holds a slot for a photo Megh has yet to send. Swap for `photo` before launch. */
@@ -172,7 +173,8 @@ const COLUMNS: Column[] = [
       kind: "photo",
       photo: P.bike,
       title: "GT650",
-      note: "New cities at my own pace",
+      note: "Own a GT650",
+      done: true,
     },
   },
   {
@@ -211,6 +213,37 @@ function Fill({ photo, sizes }: { photo: Photo; sizes: string }) {
       className="object-cover"
       style={photo.position ? { objectPosition: photo.position } : undefined}
     />
+  );
+}
+
+// A goal crossed off the list. The line draws once the words are well inside
+// the screen, and resets only after they have left it, so each pass of the
+// strip shows it again. Reduced motion: the line is simply there.
+function DoneGoal({ children }: { children: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const [struck, setStruck] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio === 0) setStruck(false);
+        else if (entry.intersectionRatio > 0.95) setStruck(true);
+      },
+      { threshold: [0, 1], rootMargin: "0px -15% 0px 0px" },
+    );
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
+  return (
+    <s
+      ref={ref}
+      data-struck={struck}
+      className="bento-done relative inline-block whitespace-nowrap no-underline"
+    >
+      <span className="sr-only">Done: </span>
+      {children}
+    </s>
   );
 }
 
@@ -315,7 +348,7 @@ function CardBody({
             >
               {card.note && (
                 <span className="mb-auto max-w-[11rem] self-end text-right text-sm leading-tight text-fg md:text-lg">
-                  {card.note}
+                  {card.done ? <DoneGoal>{card.note}</DoneGoal> : card.note}
                 </span>
               )}
               <span
