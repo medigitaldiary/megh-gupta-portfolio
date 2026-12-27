@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 
 // Fold 4 (bento variant): person. Would I want to work with them?
@@ -18,6 +18,8 @@ type Card =
   | {
       kind: "photo";
       photo: Photo;
+      /** Second shot from the same shoot. The card blends between the two. */
+      blend?: Photo;
       /** Big word top-left, small line bottom-right. */
       title?: string;
       note?: string;
@@ -27,7 +29,10 @@ type Card =
   | { kind: "places"; places: [string, string, string] }
   | { kind: "split"; photo: Photo; words: [string, string, string] }
   | { kind: "inset"; photo: Photo; caption: string }
-  | { kind: "pattern"; label: string }
+  /** `flip` hangs the scallops from the top, label below. */
+  | { kind: "pattern"; label: string; flip?: boolean }
+  /** Calendar page that counts down the days to `date` (YYYY-MM-DD, India time). */
+  | { kind: "countdown"; label: string; date: string }
   /** Holds a slot for a photo Megh has yet to send. Swap for `photo` before launch. */
   | { kind: "placeholder"; label: string };
 
@@ -54,11 +59,6 @@ const P = {
     alt: "Megh playing an acoustic guitar on stage, leaning into a microphone.",
     position: "50% 40%",
   },
-  camera: {
-    src: "/images/about/camera.webp",
-    alt: "Megh taking a mirror self-portrait with a camera, wearing a red bandana.",
-    position: "50% 35%",
-  },
   goa: {
     src: "/images/about/goa-convocation.webp",
     alt: "Megh in BITS Pilani Goa convocation robes in front of campus.",
@@ -71,6 +71,7 @@ const P = {
   horse: {
     src: "/images/about/horse.webp",
     alt: "Megh riding a horse through tall trees and green hills.",
+    position: "50% 12%",
   },
   lilac: {
     src: "/images/about/lilac-suit.webp",
@@ -79,34 +80,15 @@ const P = {
   },
   lilacAdjust: {
     src: "/images/about/lilac-suit-adjust.webp",
-    alt: "Megh adjusting the jacket of a lilac suit.",
-    position: "50% 20%",
-  },
-  nehru: {
-    src: "/images/about/evening-nehru.webp",
-    alt: "Megh in a blue Nehru jacket under string lights on a Diwali evening.",
-    position: "50% 25%",
-  },
-  gym: {
-    src: "/images/about/gym.webp",
-    alt: "Megh taking a mirror photo in a gym.",
-    position: "50% 30%",
-  },
-  wedding: {
-    src: "/images/about/wedding-tent.webp",
-    alt: "Megh in a cream kurta and sunglasses at a wedding tent.",
-    position: "50% 30%",
-  },
-  festive: {
-    src: "/images/about/festive-kurta-crop.webp",
-    alt: "Megh in a green kurta on a festive night.",
-    position: "50% 30%",
+    alt: "Megh in a lilac suit, looking down as he adjusts the jacket.",
+    position: "50% 0%",
   },
 } satisfies Record<string, Photo>;
 
 // Twelve frames in story order: Lucknow (1 to 3), Goa (4 to 8), Bangalore
 // (9 to 12), then the loop starts again. Each photo sits in the chapter it was
-// taken in. The strip carries no year or chapter labels on purpose.
+// taken in. The strip carries no year or chapter labels on purpose. The card
+// shapes and gaps are Megh's Figma layout: change what a card holds, not the grid.
 const COLUMNS: Column[] = [
   // Lucknow
   {
@@ -114,21 +96,22 @@ const COLUMNS: Column[] = [
     size: "big",
     card: {
       kind: "photo",
-      photo: P.lilac,
+      photo: P.lilacAdjust,
+      blend: P.lilac,
       title: "Lucknow",
     },
   },
   {
-    id: "lucknow-suit",
+    id: "lucknow-early",
     size: "stack",
-    top: { kind: "photo", photo: P.lilacAdjust },
-    bottom: { kind: "type", label: "Grew up here. Fashion came early" },
+    // TODO: swap for a photo from Megh's Lucknow years.
+    top: { kind: "placeholder", label: "Lucknow, photo to come" },
+    bottom: { kind: "type", label: "Fashion came early" },
   },
   {
     id: "lucknow-guitar",
     size: "stack",
     top: { kind: "type", label: "Learned guitar here" },
-    bottom: { kind: "places", places: ["Lucknow", "Goa", "Bangalore"] },
   },
   // Goa
   {
@@ -144,8 +127,8 @@ const COLUMNS: Column[] = [
   {
     id: "goa-open-mic",
     size: "stack",
-    top: { kind: "photo", photo: P.guitar },
-    bottom: { kind: "type", label: "Open mics and Backstage" },
+    top: { kind: "photo", photo: P.guitar, title: "Guitar" },
+    bottom: { kind: "places", places: ["Lucknow", "Goa", "Bangalore"] },
   },
   {
     id: "goa-studio",
@@ -159,14 +142,17 @@ const COLUMNS: Column[] = [
   {
     id: "goa-trips",
     size: "stack",
-    top: { kind: "photo", photo: P.horse },
     // TODO: swap for the photo of Megh and three friends on a Goa trip.
-    bottom: { kind: "placeholder", label: "Goa friends, photo to come" },
+    top: { kind: "placeholder", label: "Goa friends, photo to come" },
+    bottom: {
+      kind: "inset",
+      photo: P.horse,
+      caption: "A college trip into the hills.",
+    },
   },
   {
     id: "goa-diwali",
     size: "stack",
-    top: { kind: "photo", photo: P.nehru },
     bottom: { kind: "pattern", label: "Diwali" },
   },
   // Bangalore
@@ -181,18 +167,9 @@ const COLUMNS: Column[] = [
     },
   },
   {
-    id: "bangalore-off-clock",
+    id: "bangalore-wedding",
     size: "stack",
-    top: {
-      kind: "type",
-      label: "Off the clock",
-      thumbs: [P.gym, P.festive, P.wedding],
-    },
-    bottom: {
-      kind: "inset",
-      photo: P.camera,
-      caption: "Rode the bike to Pondicherry.",
-    },
+    top: { kind: "pattern", label: "Wedding season", flip: true },
   },
   {
     id: "bangalore-hyrox",
@@ -201,13 +178,13 @@ const COLUMNS: Column[] = [
       kind: "photo",
       photo: P.hyrox,
       title: "HYROX",
-      note: "Delhi done. Noida next",
+      note: "Delhi 2026",
     },
   },
   {
-    id: "bangalore-work",
+    id: "bangalore-next-race",
     size: "stack",
-    bottom: { kind: "type", label: "Fintech × AI tooling" },
+    bottom: { kind: "countdown", label: "Noida next", date: "2027-01-17" },
   },
 ];
 
@@ -225,6 +202,49 @@ function Fill({ photo, sizes }: { photo: Photo; sizes: string }) {
       className="object-cover"
       style={photo.position ? { objectPosition: photo.position } : undefined}
     />
+  );
+}
+
+const DAY = 86_400_000;
+
+// Whole days from today to `date`, both read as calendar days in India.
+function daysUntil(date: string) {
+  const today = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata",
+  });
+  return Math.round((Date.parse(date) - Date.parse(today)) / DAY);
+}
+
+// The page is prerendered, so the count is worked out in the browser. Before
+// that, and once the day has passed, the page shows the plain date.
+function Countdown({ date }: { date: string }) {
+  const [days, setDays] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setDays(daysUntil(date));
+    tick();
+    const timer = setInterval(tick, 60_000);
+    return () => clearInterval(timer);
+  }, [date]);
+
+  const day = new Date(date);
+  const month = (style: "short" | "long") =>
+    day.toLocaleDateString("en-GB", { month: style, timeZone: "UTC" });
+  const counting = days !== null && days > 0;
+  const line = counting
+    ? `${days === 1 ? "day" : "days"} to ${day.getUTCDate()} ${month("short")}`
+    : days === 0
+      ? "Race day"
+      : month("long");
+
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center">
+      <span className="font-display text-4xl leading-none tracking-[-0.04em] text-fg tabular-nums md:text-5xl">
+        {counting ? days : day.getUTCDate()}
+      </span>
+      <span className="mt-1 whitespace-nowrap font-mono text-[9px] uppercase text-fg md:mt-1.5 md:text-[11px]">
+        {line}
+      </span>
+    </div>
   );
 }
 
@@ -273,6 +293,11 @@ function CardBody({
       return (
         <>
           <Fill photo={card.photo} sizes={sizes} />
+          {card.blend && (
+            <div aria-hidden="true" className="bento-blend absolute inset-0">
+              <Fill photo={{ ...card.blend, alt: "" }} sizes={sizes} />
+            </div>
+          )}
           {(card.title || card.note) && (
             // Small line top-right, big word bottom-left: type stays off faces.
             <div
@@ -380,6 +405,24 @@ function CardBody({
           </span>
         </div>
       );
+    case "countdown":
+      return (
+        <div className={`absolute inset-0 flex flex-col ${cream}`}>
+          <div className="tone-pine relative bg-bg pt-3 pb-1.5 text-center font-mono text-[9px] uppercase tracking-[0.12em] text-fg md:pt-5 md:pb-2.5 md:text-[11px]">
+            {/* Two punch holes: reads as a page on a wall calendar. */}
+            <span
+              aria-hidden="true"
+              className="tone-oat absolute top-1 left-1/4 size-1.5 rounded-full bg-bg md:top-2 md:size-2"
+            />
+            <span
+              aria-hidden="true"
+              className="tone-oat absolute top-1 right-1/4 size-1.5 rounded-full bg-bg md:top-2 md:size-2"
+            />
+            {card.label}
+          </div>
+          <Countdown date={card.date} />
+        </div>
+      );
     case "placeholder":
       return (
         <div className="absolute inset-0 flex items-center justify-center rounded-[18px] border-2 border-fg-muted border-dashed p-3">
@@ -391,7 +434,9 @@ function CardBody({
     case "pattern":
       return (
         <div className={`absolute inset-0 ${cream}`}>
-          <span className="absolute top-2 left-0 w-full text-center font-mono text-[9px] uppercase tracking-[0.16em] text-fg md:top-3 md:text-[11px]">
+          <span
+            className={`absolute left-0 w-full text-center font-mono text-[9px] uppercase tracking-[0.16em] text-fg md:text-[11px] ${card.flip ? "bottom-2 md:bottom-3" : "top-2 md:top-3"}`}
+          >
             {card.label}
           </span>
           {/* Scallops: rows of half-discs, drawn in currentColor (pine). */}
@@ -399,7 +444,7 @@ function CardBody({
             aria-hidden="true"
             viewBox="0 0 96 60"
             preserveAspectRatio="xMidYMax slice"
-            className="absolute inset-x-0 bottom-0 h-3/5 w-full text-fg"
+            className={`absolute inset-x-0 h-3/5 w-full text-fg ${card.flip ? "top-0 rotate-180" : "bottom-0"}`}
           >
             {[0, 1, 2].map((row) =>
               [0, 1, 2, 3, 4].map((col) => (

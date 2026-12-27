@@ -423,6 +423,25 @@ section {
 .bento-marquee[data-paused="true"] .bento-track {
   animation-play-state: paused;
 }
+/* Two photos in one card: the second eases in over the first and back out,
+   so they melt into each other. The Pause button holds it; hover does not. */
+.bento-blend {
+  animation: bento-blend 9s ease-in-out infinite;
+}
+.bento-marquee[data-paused="true"] .bento-blend {
+  animation-play-state: paused;
+}
+@keyframes bento-blend {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  50%,
+  80% {
+    opacity: 1;
+  }
+}
 @keyframes bento-drift {
   to {
     translate: -50% 0;
@@ -436,6 +455,10 @@ section {
   }
   .bento-track {
     animation: none;
+  }
+  .bento-blend {
+    animation: none;
+    opacity: 0;
   }
   .bento-track [data-copy="1"],
   .bento-toggle {
