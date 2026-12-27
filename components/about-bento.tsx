@@ -6,7 +6,7 @@ import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 
 // Fold 4 (bento variant): person. Would I want to work with them?
 // A row of mixed-size cards drifts right to left on a loop, the way a
-// moodboard reads: big photos, small type cards, one pattern tile.
+// moodboard reads: big photos and small type cards.
 // The row is drawn twice back to back; the track slides by half its own
 // width, so the second copy lands where the first began and the seam
 // never shows. Hover, keyboard focus and the Pause button all hold it.
@@ -26,11 +26,9 @@ type Card =
     }
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
   | { kind: "type"; label: string; thumbs?: Photo[] }
-  | { kind: "places"; places: [string, string, string] }
   | { kind: "split"; photo: Photo; words: [string, string, string] }
   | { kind: "inset"; photo: Photo; caption: string }
-  /** `flip` hangs the scallops from the top, label below. */
-  | { kind: "pattern"; label: string; flip?: boolean }
+
   /** Calendar page that counts down the days to `date` (YYYY-MM-DD, India time). */
   | { kind: "countdown"; label: string; date: string }
   /** Holds a slot for a photo Megh has yet to send. Swap for `photo` before launch. */
@@ -82,6 +80,16 @@ const P = {
     alt: "Megh in a blue kurta and Nehru jacket under string lights on a Diwali evening at BITS Goa.",
     position: "50% 25%",
   },
+  festive: {
+    src: "/images/about/festive-kurta-crop.webp",
+    alt: "Megh in a green kurta at a wedding.",
+    position: "50% 10%",
+  },
+  wedding: {
+    src: "/images/about/wedding-tent.webp",
+    alt: "Megh in a cream kurta and sunglasses at a wedding tent.",
+    position: "50% 15%",
+  },
   lilacAdjust: {
     src: "/images/about/lilac-suit-adjust.webp",
     alt: "Megh in a lilac suit, looking down as he adjusts the jacket.",
@@ -132,7 +140,8 @@ const COLUMNS: Column[] = [
     id: "goa-open-mic",
     size: "stack",
     top: { kind: "photo", photo: P.guitar, title: "Guitar" },
-    bottom: { kind: "places", places: ["Lucknow", "Goa", "Bangalore"] },
+    // TODO: swap for a photo of the Backstage department at BITS Goa.
+    bottom: { kind: "placeholder", label: "Backstage, photo to come" },
   },
   {
     id: "goa-studio",
@@ -169,7 +178,7 @@ const COLUMNS: Column[] = [
   {
     id: "bangalore-wedding",
     size: "stack",
-    top: { kind: "pattern", label: "Wedding season", flip: true },
+    top: { kind: "photo", photo: P.festive, blend: P.wedding },
   },
   {
     id: "bangalore-hyrox",
@@ -367,16 +376,6 @@ function CardBody({
           )}
         </div>
       );
-    case "places":
-      return (
-        <div
-          className={`absolute inset-0 flex flex-col justify-between p-3 font-mono ${ink} text-[10px] uppercase tracking-[0.16em] text-fg md:p-4 md:text-xs`}
-        >
-          <span>{card.places[0]}</span>
-          <span className="self-center">{card.places[1]}</span>
-          <span className="self-end">{card.places[2]}</span>
-        </div>
-      );
     case "split":
       return (
         <div className="absolute inset-0 grid grid-cols-2">
@@ -429,35 +428,6 @@ function CardBody({
           <span className="text-center font-mono text-[9px] uppercase leading-relaxed tracking-[0.12em] text-fg-muted md:text-[11px]">
             {card.label}
           </span>
-        </div>
-      );
-    case "pattern":
-      return (
-        <div className={`absolute inset-0 ${cream}`}>
-          <span
-            className={`absolute left-0 w-full text-center font-mono text-[9px] uppercase tracking-[0.16em] text-fg md:text-[11px] ${card.flip ? "bottom-2 md:bottom-3" : "top-2 md:top-3"}`}
-          >
-            {card.label}
-          </span>
-          {/* Scallops: rows of half-discs, drawn in currentColor (pine). */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 96 60"
-            preserveAspectRatio="xMidYMax slice"
-            className={`absolute inset-x-0 h-3/5 w-full text-fg ${card.flip ? "top-0 rotate-180" : "bottom-0"}`}
-          >
-            {[0, 1, 2].map((row) =>
-              [0, 1, 2, 3, 4].map((col) => (
-                <circle
-                  key={`${row}-${col}`}
-                  cx={col * 24 + (row % 2 ? 0 : 12)}
-                  cy={row * 20 + 20}
-                  r={12}
-                  fill="currentColor"
-                />
-              )),
-            )}
-          </svg>
         </div>
       );
   }
