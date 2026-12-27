@@ -74,11 +74,6 @@ const P = {
     src: "/images/about/horse.webp",
     alt: "Megh riding a horse through tall trees and green hills.",
   },
-  wedding: {
-    src: "/images/about/wedding-tent.webp",
-    alt: "Megh in a kurta and sunglasses at a wedding tent.",
-    position: "50% 30%",
-  },
   lilac: {
     src: "/images/about/lilac-suit.webp",
     alt: "Megh in a lilac suit on stone stairs.",
@@ -169,9 +164,8 @@ const COLUMNS: Column[] = [
   },
   { id: "hyrox-2", ...HYROX_CARD },
   {
-    id: "wedding",
+    id: "fintech-ai",
     size: "stack",
-    top: { kind: "photo", photo: P.wedding },
     bottom: { kind: "type", label: "Fintech × AI tooling" },
   },
 ];
