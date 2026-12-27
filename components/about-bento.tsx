@@ -94,6 +94,20 @@ const P = {
     alt: "Megh in a lilac suit, looking down as he adjusts the jacket.",
     position: "50% 0%",
   },
+  crew: {
+    src: "/images/about/backstage-crew.webp",
+    alt: "The Backstage crew in matching black polo shirts, three rows deep.",
+  },
+  friends: {
+    src: "/images/about/goa-friends.webp",
+    alt: "Four friends, arms around each other, in front of a red jeep on campus.",
+    position: "50% 60%",
+  },
+  street: {
+    src: "/images/about/goa-street.webp",
+    alt: "Megh with a crochet tote bag, between a yellow and a blue Goan house.",
+    position: "50% 60%",
+  },
 } satisfies Record<string, Photo>;
 
 // Twelve frames in story order: Lucknow (1 to 3), Goa (4 to 8), Bangalore
@@ -139,8 +153,7 @@ const COLUMNS: Column[] = [
     id: "goa-open-mic",
     size: "stack",
     top: { kind: "photo", photo: P.guitar, title: "Guitar" },
-    // TODO: swap for a photo of the Backstage department at BITS Goa.
-    bottom: { kind: "placeholder", label: "Backstage, photo to come" },
+    bottom: { kind: "photo", photo: P.crew },
   },
   {
     id: "goa-studio",
@@ -154,13 +167,13 @@ const COLUMNS: Column[] = [
   {
     id: "goa-trips",
     size: "stack",
-    // TODO: swap for the photo of Megh and three friends on a Goa trip.
-    top: { kind: "placeholder", label: "Goa friends, photo to come" },
+    top: { kind: "photo", photo: P.friends },
     bottom: { kind: "photo", photo: P.horse },
   },
   {
     id: "goa-diwali",
     size: "stack",
+    top: { kind: "photo", photo: P.street },
     bottom: { kind: "photo", photo: P.nehru },
   },
   // Bangalore

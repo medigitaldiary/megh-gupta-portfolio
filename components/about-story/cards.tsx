@@ -436,26 +436,64 @@ function PrintCard({ caption }: { caption: string }) {
   );
 }
 
-// TODO: photo of Megh and three friends on a Goa trip.
-export const Friends = () => <PrintCard caption="Four friends, one trip" />;
+function PhotoCard({
+  src,
+  alt,
+  position,
+  caption,
+}: {
+  src: string;
+  alt: string;
+  position: string;
+  caption: string;
+}) {
+  return (
+    <div className={`tone-pine ${CARD} ${SHAPE.small} text-fg`}>
+      <Photo src={src} alt={alt} sizes={SIZES.small} position={position} />
+      <span className={`absolute inset-0 ${SCRIM_FOOT}`} />
+      <span className={CAPTION}>{caption}</span>
+    </div>
+  );
+}
+
+export const Crew = () => (
+  <PhotoCard
+    src="backstage-crew"
+    alt="The Backstage crew in matching black polo shirts, three rows deep."
+    position="50% 50%"
+    caption="The Backstage crew"
+  />
+);
+
+export const Friends = () => (
+  <PhotoCard
+    src="goa-friends"
+    alt="Four friends, arms around each other, in front of a red jeep on campus."
+    position="50% 60%"
+    caption="College friends"
+  />
+);
+
+export const Street = () => (
+  <PhotoCard
+    src="goa-street"
+    alt="Megh with a crochet tote bag, between a yellow and a blue Goan house."
+    position="50% 60%"
+    caption="Off duty in Goa"
+  />
+);
 
 // TODO: photo of Megh with colleagues.
 export const WorkCrew = () => <PrintCard caption="The work crew" />;
 
-export function Diwali() {
-  return (
-    <div className={`tone-pine ${CARD} ${SHAPE.small} text-fg`}>
-      <Photo
-        src="evening-nehru"
-        alt="Megh in a blue kurta and Nehru jacket under string lights at BITS Goa."
-        sizes={SIZES.small}
-        position="50% 20%"
-      />
-      <span className={`absolute inset-0 ${SCRIM_FOOT}`} />
-      <span className={CAPTION}>Diwali on campus</span>
-    </div>
-  );
-}
+export const Diwali = () => (
+  <PhotoCard
+    src="evening-nehru"
+    alt="Megh in a blue kurta and Nehru jacket under string lights at BITS Goa."
+    position="50% 20%"
+    caption="Diwali on campus"
+  />
+);
 
 // ---------- Bangalore ----------
 

@@ -16,6 +16,7 @@ import {
   type CardProps,
   Convocation,
   Cousins,
+  Crew,
   Diwali,
   Farm,
   FirstJob,
@@ -27,6 +28,7 @@ import {
   Pondy,
   type Story,
   type StoryActions,
+  Street,
   WorkCrew,
 } from "@/components/about-story/cards";
 import { TRAVELLERS } from "@/components/about-story/silhouettes";
@@ -51,7 +53,7 @@ const CITIES: { name: string; skyline: string; cards: Card[] }[] = [
   {
     name: "Goa",
     skyline: "goa",
-    cards: [Backstage, OpenMic, Convocation, Friends, Diwali],
+    cards: [Backstage, Crew, OpenMic, Convocation, Friends, Street, Diwali],
   },
   {
     name: "Bangalore",
