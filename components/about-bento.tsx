@@ -78,6 +78,11 @@ const P = {
     alt: "Megh in a lilac suit on stone stairs.",
     position: "50% 0%",
   },
+  nehru: {
+    src: "/images/about/evening-nehru.webp",
+    alt: "Megh in a blue kurta and Nehru jacket under string lights on a Diwali evening at BITS Goa.",
+    position: "50% 25%",
+  },
   lilacAdjust: {
     src: "/images/about/lilac-suit-adjust.webp",
     alt: "Megh in a lilac suit, looking down as he adjusts the jacket.",
@@ -153,7 +158,7 @@ const COLUMNS: Column[] = [
   {
     id: "goa-diwali",
     size: "stack",
-    bottom: { kind: "pattern", label: "Diwali" },
+    bottom: { kind: "photo", photo: P.nehru },
   },
   // Bangalore
   {
