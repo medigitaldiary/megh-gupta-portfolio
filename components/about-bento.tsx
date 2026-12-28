@@ -4,6 +4,7 @@ import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 import { FullPhoto } from "@/components/full-photo";
+import { PhotoPrints } from "@/components/photo-prints";
 import { PlacePin } from "@/components/place-pin";
 import { Throttle } from "@/components/throttle";
 
@@ -17,17 +18,20 @@ import { Throttle } from "@/components/throttle";
 
 type Photo = { src: string; alt: string; position?: string };
 
+type Fade = { photo: Photo; caption: string; pin?: boolean };
+
 type Card =
   | {
       kind: "photo";
       photo: Photo;
       /** Second shot from the same shoot. The card blends between the two. */
       blend?: Photo;
+      /** Two more photos the card fades through. Each brings its own caption,
+       * in place of the title. `pin` marks the caption as a place. */
+      fades?: [Fade, Fade];
       /** Big word top-left, small line bottom-right. */
       title?: string;
       note?: string;
-      /** Where it was taken, with a small map pin, bottom-left. */
-      place?: string;
       /** The note is a finished goal: a line draws through it. */
       done?: boolean;
       /** Press-and-hold engine sound, pinned to the handlebar in the bike photo. */
@@ -38,7 +42,8 @@ type Card =
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
   | { kind: "type"; label: string; thumbs?: Photo[] }
   | { kind: "split"; photo: Photo; words: [string, string, string] }
-  | { kind: "inset"; photo: Photo; caption: string }
+  /** A pile of prints: a tap brings the next to the front. null is a blank. */
+  | { kind: "prints"; prints: (Photo | null)[]; caption: string }
   /** Calendar page that counts down live to `date` (YYYY-MM-DD, India time). */
   | { kind: "countdown"; label: string; date: string }
   /** Holds a slot for a photo Megh has yet to send. Swap for `photo` before launch. */
@@ -116,8 +121,8 @@ const P = {
   },
 } satisfies Record<string, Photo>;
 
-// Twelve frames in story order: Lucknow (1 to 3), Goa (4 to 8), Bangalore
-// (9 to 12), then the loop starts again. Each photo sits in the chapter it was
+// Eleven frames in story order: Lucknow (1 to 3), Goa (4 to 7), Bangalore
+// (8 to 11), then the loop starts again. Each photo sits in the chapter it was
 // taken in. The strip carries no year or chapter labels on purpose. The card
 // shapes and gaps are Megh's Figma layout: change what a card holds, not the grid.
 const COLUMNS: Column[] = [
@@ -158,7 +163,15 @@ const COLUMNS: Column[] = [
   {
     id: "goa-open-mic",
     size: "stack",
-    top: { kind: "photo", photo: P.guitar, title: "Guitar" },
+    top: {
+      kind: "photo",
+      photo: P.guitar,
+      title: "Open mic",
+      fades: [
+        { photo: P.street, caption: "Fontainhas, Panaji", pin: true },
+        { photo: P.nehru, caption: "Diwali on campus" },
+      ],
+    },
     bottom: { kind: "full", photo: P.crew, label: "Backstage crew" },
   },
   {
@@ -175,12 +188,6 @@ const COLUMNS: Column[] = [
     size: "stack",
     top: { kind: "photo", photo: P.friends },
     bottom: { kind: "photo", photo: P.horse },
-  },
-  {
-    id: "goa-diwali",
-    size: "stack",
-    top: { kind: "photo", photo: P.street, place: "Fontainhas, Panaji" },
-    bottom: { kind: "photo", photo: P.nehru },
   },
   // Bangalore
   {
@@ -199,8 +206,9 @@ const COLUMNS: Column[] = [
     id: "bangalore-camera",
     size: "stack",
     top: {
-      kind: "inset",
-      photo: P.camera,
+      kind: "prints",
+      // TODO: swap the blanks for more photos from the Pondy trip.
+      prints: [P.camera, null, null],
       caption: "Bangalore to Pondy, by bike.",
     },
   },
@@ -382,14 +390,6 @@ function CardBody({
               <Fill photo={{ ...card.blend, alt: "" }} sizes={sizes} />
             </div>
           )}
-          {card.place && (
-            <div
-              // Small card, small type: a darker foot than SCRIM, and no top.
-              className="tone-pine absolute inset-0 flex items-end bg-[linear-gradient(180deg,rgba(31,59,46,0)_35%,rgba(31,59,46,0.8)_72%,rgba(31,59,46,0.92)_100%)] p-2 text-[10px] text-fg leading-tight md:whitespace-nowrap md:p-2.5 md:text-[11px]"
-            >
-              <PlacePin>{card.place}</PlacePin>
-            </div>
-          )}
           {(card.title || card.note) && (
             // Small line top-right, big word bottom-left: type stays off faces.
             <div
@@ -401,13 +401,15 @@ function CardBody({
                 </span>
               )}
               <span
-                className={`font-display leading-none tracking-[-0.04em] text-fg ${
+                className={`font-display leading-none tracking-[-0.04em] text-fg ${card.fades ? "bento-words-1" : ""} ${
                   big
                     ? // Seven letters is the longest word that fits, one step down.
                       (card.title?.length ?? 0) > 6
                       ? "text-[2.5rem] md:text-[4rem]"
                       : "text-[2.75rem] md:text-[4.5rem]"
-                    : "text-2xl md:text-4xl"
+                    : (card.title?.length ?? 0) > 6
+                      ? "whitespace-nowrap text-base md:text-2xl"
+                      : "text-2xl md:text-4xl"
                 }`}
               >
                 {card.title}
@@ -415,6 +417,26 @@ function CardBody({
               {card.throttle && <Throttle duplicate={duplicate} />}
             </div>
           )}
+          {card.fades?.map((fade, i) => (
+            // On top of the title, so each photo shows only its own words.
+            <div
+              key={fade.caption}
+              aria-hidden="true"
+              className={`bento-blend absolute inset-0 ${i === 0 ? "bento-fade-2" : "bento-fade-3"}`}
+            >
+              <Fill photo={{ ...fade.photo, alt: "" }} sizes={sizes} />
+              {/* Small card, small type: a darker foot than SCRIM, and no top. */}
+              <div className="tone-pine absolute inset-0 flex items-end bg-[linear-gradient(180deg,rgba(31,59,46,0)_35%,rgba(31,59,46,0.8)_72%,rgba(31,59,46,0.92)_100%)] p-2 text-[10px] text-fg leading-tight md:whitespace-nowrap md:p-2.5 md:text-[11px]">
+                <span className={i === 0 ? "bento-words-2" : "bento-words-3"}>
+                  {fade.pin ? (
+                    <PlacePin>{fade.caption}</PlacePin>
+                  ) : (
+                    fade.caption
+                  )}
+                </span>
+              </div>
+            </div>
+          ))}
         </>
       );
     case "full":
@@ -485,18 +507,14 @@ function CardBody({
           </div>
         </div>
       );
-    case "inset":
+    case "prints":
       return (
-        <div
-          className={`absolute inset-0 flex flex-col items-center gap-1.5 p-2 md:gap-2 md:p-3 ${cream}`}
-        >
-          <span className="relative h-1/2 w-full overflow-hidden rounded-full">
-            <Fill photo={card.photo} sizes="(min-width: 768px) 8rem, 6rem" />
-          </span>
-          <span className="text-center text-[9px] leading-tight text-fg md:text-xs">
-            {card.caption}
-          </span>
-        </div>
+        <PhotoPrints
+          prints={card.prints}
+          caption={card.caption}
+          sizes="(min-width: 768px) 6rem, 4rem"
+          duplicate={duplicate}
+        />
       );
     case "countdown":
       return (

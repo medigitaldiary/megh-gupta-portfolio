@@ -488,8 +488,85 @@ section {
 }
 .bento-marquee[data-paused="true"] .bento-throttle-dot::after,
 .bento-marquee[data-paused="true"] .bento-live::after,
-.bento-marquee[data-paused="true"] .bento-blend {
+.bento-marquee[data-paused="true"] .bento-blend,
+.bento-marquee[data-paused="true"] [class*="bento-words-"] {
   animation-play-state: paused;
+}
+/* Three photos in one card: the second and third take turns over the first.
+   The second leaves while the third covers it. */
+.bento-fade-2 {
+  animation: bento-fade-2 14s ease-in-out infinite;
+}
+.bento-fade-3 {
+  animation: bento-fade-3 14s ease-in-out infinite;
+}
+/* Their words: each leaves before the next comes, so they never overlap. */
+.bento-words-1 {
+  animation: bento-words-1 14s ease-in-out infinite;
+}
+.bento-words-2 {
+  animation: bento-words-2 14s ease-in-out infinite;
+}
+.bento-words-3 {
+  animation: bento-words-3 14s ease-in-out infinite;
+}
+@keyframes bento-words-1 {
+  0%,
+  24%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes bento-words-2 {
+  0%,
+  31%,
+  58%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  54% {
+    opacity: 1;
+  }
+}
+@keyframes bento-words-3 {
+  0%,
+  65%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  69%,
+  86% {
+    opacity: 1;
+  }
+}
+@keyframes bento-fade-2 {
+  0%,
+  24%,
+  72%,
+  100% {
+    opacity: 0;
+  }
+  34%,
+  70% {
+    opacity: 1;
+  }
+}
+@keyframes bento-fade-3 {
+  0%,
+  58%,
+  100% {
+    opacity: 0;
+  }
+  68%,
+  90% {
+    opacity: 1;
+  }
 }
 @keyframes bento-blend {
   0%,
@@ -514,6 +591,9 @@ section {
     padding-inline: 1.5rem;
   }
   .bento-track {
+    animation: none;
+  }
+  .bento-words-1 {
     animation: none;
   }
   .bento-blend,
