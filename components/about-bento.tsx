@@ -270,7 +270,7 @@ function DoneGoal({ children }: { children: string }) {
     <s
       ref={ref}
       data-struck={struck}
-      className="bento-done relative inline-block whitespace-nowrap font-hand text-[1.125rem] leading-[1.1] no-underline md:text-[1.4375rem]"
+      className="bento-done relative inline-block whitespace-nowrap font-hand text-xs leading-[1.1] no-underline md:text-[1.0625rem] md:leading-[1.1]"
     >
       <span className="sr-only">Done: </span>
       {children}
