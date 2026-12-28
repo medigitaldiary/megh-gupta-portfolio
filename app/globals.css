@@ -420,9 +420,18 @@ section {
 }
 .bento-marquee:hover .bento-track,
 .bento-marquee:focus-within .bento-track,
+:root:has(.full-photo) .bento-track,
 .bento-marquee:has([data-live="true"]) .bento-track,
 .bento-marquee[data-paused="true"] .bento-track {
   animation-play-state: paused;
+}
+/* A photo opened at full size (components/full-photo.tsx): dark behind it, and
+   the page and the strip hold still. */
+:root:has(.full-photo) {
+  overflow: hidden;
+}
+.full-photo::backdrop {
+  background: rgba(31, 59, 46, 0.94);
 }
 /* Two photos in one card: the second eases in over the first and back out,
    so they melt into each other. The Pause button holds it; hover does not. */

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
+import { FullPhoto } from "@/components/full-photo";
 import { PlacePin } from "@/components/place-pin";
 import { Throttle } from "@/components/throttle";
 
@@ -32,6 +33,8 @@ type Card =
       /** Press-and-hold engine sound, pinned to the handlebar in the bike photo. */
       throttle?: boolean;
     }
+  /** Whole photo, uncropped. Opens at full size on a press. */
+  | { kind: "full"; photo: Photo; label: string }
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
   | { kind: "type"; label: string; thumbs?: Photo[] }
   | { kind: "split"; photo: Photo; words: [string, string, string] }
@@ -156,7 +159,7 @@ const COLUMNS: Column[] = [
     id: "goa-open-mic",
     size: "stack",
     top: { kind: "photo", photo: P.guitar, title: "Guitar" },
-    bottom: { kind: "photo", photo: P.crew },
+    bottom: { kind: "full", photo: P.crew, label: "Backstage crew" },
   },
   {
     id: "goa-studio",
@@ -414,6 +417,16 @@ function CardBody({
           )}
         </>
       );
+    case "full":
+      return (
+        <FullPhoto
+          src={card.photo.src}
+          alt={card.photo.alt}
+          label={card.label}
+          sizes={sizes}
+          duplicate={duplicate}
+        />
+      );
     case "framed":
       // Words sit on the lilac mat, not over the face.
       return (
@@ -545,14 +558,24 @@ function Strip({ copy, onPine }: { copy: number; onPine: boolean }) {
             <div className="flex h-[var(--h)] w-[calc((var(--h)-var(--g))/2)] flex-col justify-between">
               {col.top ? (
                 <Frame className="size-[calc((var(--h)-var(--g))/2)]">
-                  <CardBody card={col.top} big={false} onPine={onPine} />
+                  <CardBody
+                    card={col.top}
+                    big={false}
+                    onPine={onPine}
+                    duplicate={copy > 0}
+                  />
                 </Frame>
               ) : (
                 <span />
               )}
               {col.bottom ? (
                 <Frame className="size-[calc((var(--h)-var(--g))/2)]">
-                  <CardBody card={col.bottom} big={false} onPine={onPine} />
+                  <CardBody
+                    card={col.bottom}
+                    big={false}
+                    onPine={onPine}
+                    duplicate={copy > 0}
+                  />
                 </Frame>
               ) : (
                 <span />
