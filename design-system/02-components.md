@@ -28,6 +28,8 @@
 | 16 | [Case-study shell](#16-case-study-shell) (header, index, headline metric, prose, keep reading) | `app/work/[slug]/page.tsx`, `case-study/case-study-toc.tsx` | case study |
 | 17 | [Case-study blocks](#17-case-study-blocks) (Section, Callout, DataTable, Metric, StepGrid, Timeline, Embed frame) | `components/case-study/*` | case study |
 | 18 | [Backstage pass](#18-backstage-pass-unlock) (ticket, password field, submit, status, stamps) | `components/backstage-pass.tsx`, `app/unlock/backstage.css` | `/unlock` |
+| 19 | [Sky footer](#19-sky-footer) (launch closing fold: headline, contact pills, meta strip, cloud sky) | `components/footer-sky.tsx`, `cloud-background.tsx`, `social-links.tsx` | `/preview/footer-sky`, v5, v5.1, v5.3 |
+| 20 | [Weather toy](#20-weather-toy) (toggle + five sky moods) | `components/footer-weather.tsx`, `app/globals.css` (`.wx-*`) | v5.3, `/` |
 
 ---
 
@@ -272,7 +274,31 @@ Three CTA tiers. Primary and secondary are `<Button>` and `<ButtonLink>` in `com
 | **Tokens** | `--bg`, `--bg-elevated` (as `--paper`), `--fg`, `--fg-muted`, `--fg-subtle`, `--highlight`, `--border`, `--text-micro`, `--text-small`, `--text-body-compact`, `--leading-body`, `--tracking-display`, `--shadow-xs`. Geometry is internal (02-tokens §4). |
 | **Usage rule** | Palette stays oatmeal / pine / lilac; the Vox yellow-blue-red is deliberately not used (`about-collage.css:2`, confirmed by Megh). |
 
+### 12b. About bento marquee (`/preview/v5.4`, `/preview/v5.5`)
+
+| | |
+|---|---|
+| **Anatomy** | Pine fold on v5.4, oatmeal on v5.5 (blends into the sky footer, which starts on `--bg`). Header row: eyebrow + H2 left, two bio paragraphs right (stacked on phones). Below it, a full-bleed **card row** that drifts on a loop, then a row with the lead-out and a **Pause / Play** button. Columns come in three shapes: **big** square (`--h`), **wide** (1.5 × `--h`) and **stack** (two half squares, either slot can be empty). Card kinds: photo (optional big word bottom-left, small note top-right, over a pine scrim; a note marked `done` is set in Kalam, 18px / 23px at `md`, and gets a pen line drawn through it when the card enters the screen; `throttle` pins a press-and-hold engine sound to the handlebar, bike photo only), framed (photo on a lilac mat, words on the mat), type (mono label, optional thumbnails), split (photo + oatmeal panel with three words), prints (`components/photo-prints.tsx`: a pile of up to three visible prints on lilac, a tap brings the next to the front; Pondy trip only, blank prints until the photos arrive), full (`components/full-photo.tsx`: a whole 4:3 photo, uncropped, with its name on the pine foot; a press opens it at full size in a native `<dialog>`, and Esc, Close or a click outside shuts it; Backstage crew only), countdown (calendar page with a pulsing lilac dot, days and h/m/s left worked out in the browser in India time, falls back to the plain date once the day has passed), placeholder (dashed outline and a mono label, holds a slot for a photo still to come; preview only, never ships to `/`). All corners 18px. |
+| **States** | Drifts right to left on a 70s linear loop. **Hover**, **focus inside**, an open full photo and **Pause** (`aria-pressed`) hold it. A photo card can **blend** between two shots from one shoot (9s loop), or fade through three photos, each with its own caption (`fades`, 14s loop, Open mic card only; held by Pause, first photo only under reduced motion). Reduced motion: no drift, the duplicate row and the Pause button are hidden, and the row scrolls by hand. |
+| **Mobile** | `--h` 12rem and `--g` 0.75rem (18rem and 1rem from `md`). Same order; the page itself never scrolls sideways. |
+| **Tokens** | `--bg`, `--bg-elevated`, `--fg`, `--fg-muted`, `--border`, `--highlight`, plus `tone-pine` / `tone-oat` scopes. Card surfaces follow the fold: on pine, type cards sit on pine-elevated and cream panels on oatmeal; on oatmeal, type cards turn solid pine and cream panels lift to `--bg-elevated` with an inset `--border` hairline. The photo scrim is pine at 55% (top) and 88% (bottom). |
+| **Usage rule** | Type on photos never sits on a face: the big word goes bottom-left, the note top-right. The eleven columns run in story order: Lucknow (1 to 3), Goa (4 to 7), Bangalore (8 to 11), then loop. A photo only sits in the chapter it was taken in. No year or chapter labels. The card shapes and empty slots are Megh's Figma layout: change what a card holds, not the grid. Keep every card a real fact from the About copy or `lib/about-vox.ts`. |
+
 ---
+
+### 12c. About story strip (`/preview/v5.6`)
+
+| | |
+|---|---|
+| **Files** | `components/about-story/` (`index.tsx` strip and travel, `cards.tsx`, `silhouettes.tsx`), `lib/use-engine.ts`, `lib/story-sound.ts`, `lib/engine-clip.ts`, `public/audio/gt650-revs.mp3`, `.story-*` in `app/globals.css`, scenes in `public/images/about/story/`. |
+| **Anatomy** | Header row as on §12b: eyebrow, H2 "A bit about me." and two bio paragraphs. Below it a full-bleed strip on a two-row grid (small, big, wide 1.42, tall 0.82; `--h` clamps 20rem to 33.75rem, gap 12px / 16px, radius 18px), both ends fading out over 6%. The first card opens in line with the heading. Below the cards, a skyline per city, a pine road and one traveller. Last row: lead-out left, Pause / Play right. |
+| **Loop** | The set is drawn twice. Near either end the scroll jumps by one set width. Copy two is `aria-hidden` with no Tab stops. |
+| **Travel** | Swipe, mouse drag (a drag never counts as a tap), wheel, arrow keys on the focused strip. Otherwise it drifts right to left, one loop in 100s. It holds under a mouse, keyboard focus or a finger (plus 4s), while the engine sounds, off screen, and on Pause. |
+| **Cards** | Buttons where a tap does something, plain blocks where it does not. A caption that names a place carries a small map pin (`components/place-pin.tsx`, also on the §12b photo card). One `story` state feeds both copies. Faders are native `range` inputs with visible labels. |
+| **Scenes** | Painted images in palette mixes: farm and Pondy at dusk, stage (dim and lit layers plus a crowd layer), three skylines. Photos stay full colour. |
+| **Sound** | Only after a press. The GT650 is a real recording: a tap plays one rev, a hold climbs to the top and keeps one long note there until release (built from the recording's own beats). The rest is made in the browser. The stage goes quiet when Goa leaves the screen, the fold leaves the screen, or the tab is hidden. |
+| **Reduced motion** | No animation. Taps still swap photos, open the work and count reps. No drift and no Pause button. Arrow keys jump instead of gliding. |
+| **To fill** | YouTube channel card (a still and the video link) and the work crew photo. Both show a blank print until then. |
 
 ## 13. Contact fold and booker
 
@@ -282,7 +308,7 @@ Three CTA tiers. Primary and secondary are `<Button>` and `<ButtonLink>` in `com
 | **States** | Booker is third-party; fallback link hover `opacity 0.9`. |
 | **Mobile** | H2 48px (`role-contact`), `pt-32 pb-16`. Booker follows Cal's own layout below 1024px. |
 | **Tokens** | `--accent` (fold bg), `--accent-fg` and its 85% / 70% / 50% mixes, `--role-contact`, `--leading-display`, `--shadow-lg`, `--radius-xl`, `--breakpoint-booker` |
-| **Usage rule** | The only pine-background fold; it marks the end of the story (fold 7, action). `mailto:` stays as the no-JavaScript route (CLAUDE.md §2: email link first). |
+| **Usage rule** | The only pine-background fold; it marks the end of the story (fold 7, action). `mailto:` stays as the no-JavaScript route (CLAUDE.md §2: email link first). **Not for launch:** the [sky footer](#19-sky-footer) replaces this fold and its inline booker (decided by Megh, 27 Dec 2026). Kept for the older previews. |
 
 ---
 
@@ -292,7 +318,7 @@ Three CTA tiers. Primary and secondary are `<Button>` and `<ButtonLink>` in `com
 - **States:** icon hover goes to pine; pine focus ring. **X and GitHub link to `#`** (`site-footer.tsx:17,26`).
 - **Mobile:** centred stack; a row from `sm`.
 - **Tokens:** `--fg-subtle`, `--fg`, `--text-label`, `--leading-body`, `--container-content`.
-- **Usage rule:** not rendered on case-study pages.
+- **Usage rule:** not rendered on case-study pages. Not rendered under the [sky footer](#19-sky-footer) either, which carries the same meta text in its own strip.
 
 ---
 
@@ -361,3 +387,52 @@ The only form on the site, and therefore the reference for every input, error, l
   - `--status-danger` and the sky palette never leave `/unlock` (approved exceptions).
   - *(proposed)* The next lock flow, for content shared with specific people, reuses this field, submit and status-line pattern instead of a new one.
   - *(proposed)* The field gets a visible focus state before it is reused.
+
+---
+
+## 19. Sky footer
+
+The launch closing fold (decided by Megh, 27 Dec 2026): `<FooterSky wide weather />`, exactly as on `/preview/v5.3`. It replaces both the [contact fold](#13-contact-fold-and-booker) and the [footer](#14-footer). Fold job: action, "Okay, how do I reach them?"
+
+| | |
+|---|---|
+| **Anatomy** | `<footer id="connect">` over a full-bleed **cloud sky** (`CloudBackground`, `footer` palette, masked from transparent at the top to solid at 45%, so it grows out of the page with no edge) → H2 `Let's connect.` → **pill row**: primary touch pill "Book 15 minutes" with a calendar icon (Cal.com in a new tab), then secondary touch pills LinkedIn, GitHub (new tab), email with the Gmail mark (`mailto:`) and phone (`tel:`) → **meta strip** under a hairline: "megh gupta · {live IST clock}", the [weather toggle](#20-weather-toy), "made with zero em dashes". |
+| **Variants** | **Base** (`/preview/footer-sky`, v5): solid `--bg`, `pt-32` / `md:pt-44`, email pill shows the address with a plain mail icon, no phone pill; `flow` adds a chapter label. **`aligned`** (v5.1): no solid background, the standard fold padding (`pt-24` / `md:pt-32`), the shared `data-reveal` on headline and pills, Gmail mark, phone pill. **`weather`** (v5.3, launch): `aligned` plus the weather toy. **`wide`**: `max-w-6xl` edge instead of `max-w-5xl`. |
+| **States** | Pills follow [§1a](#1a-primary-pill) and [§1b](#1b-secondary-pill). Headline and pills rise in with the fold-flow reveal. Clouds drift left to right on long loops (`cs-cloud-drift`). Reduced motion: clouds park, reveal and weather stay still. |
+| **Mobile** | Pills wrap, Book first. Meta strip stacks into a column, toggle under the clock. Clouds render at half their desktop width below 640px and three quarters below 1024px (`.cs-cloud`, `--cs-size`). Measured height: 440px at 1280px wide, 510px at 390px. |
+| **Tokens** | `--fg`, `--bg`, `--bg-elevated`, `--accent`, `--accent-fg`, `--role-contact` (headline `clamp(3rem, 7vw, 4rem)`), `--leading-display`, `--container-content` / `--container-wide`, `--radius-full`, `--shadow-md`, `--sky-1` to `--sky-5` (here in reverse, starting on `--bg`), `--sky-glow`, `--sky-cloud`, `--sky-cloud-shadow`. Hairline is `--fg` at 20%. |
+| **Usage rule** | Book stays the one primary pill. No inline booker, no pop-up: Book opens Cal in a new tab (decided by Megh, 27 Dec 2026). Sky hues stay inside this fold, `/` and `/unlock` (CLAUDE.md §3 exception). Do not render `SiteFooter` below it. |
+
+---
+
+## 20. Weather toy
+
+One control that cycles the sky through five moods. Lives in the sky footer's meta strip on v5.3 and at the bottom centre of the coming-soon page at `/`. The clouds stay the background; each mood only adds layers over them.
+
+| Part | Anatomy | States | Mobile |
+|---|---|---|---|
+| **Toggle** | Text button, `text-xs`: weather icon (24px grid, 1.8 stroke) + "{weather}, tap to change", underlined. Takes its colour from the surface (pine in the footer, charcoal on `/`) | **Idle** (underline at 35% of the text colour) · **hover** (full underline, 150ms) · **focus-visible** (2px ring in the text colour, 2px offset). No disabled state. Starts on sunny on every visit, not remembered | 44px tap height (`min-h-11`, pulled in with `-my-3` so the strip does not grow). Footer: left-aligned under the clock. `/`: 16px above the bottom of the screen, centred |
+| **Layers** | `WeatherLayers`: veil, sun, drizzle, rain, storm, flash, snow. Each rain mood is a far strip (slow, short, faint) and a near strip (fast, long, darker) in a tilted wrapper; snow is two strips in swaying wrappers | Off layers sit at opacity 0 and hidden. A change cross-fades in 600ms on `--ease-standard` | Same layers; clouds scale with the screen |
+| **Rain and snow** | Inline SVG tiles on a strip one tile taller than the area. Each strip slides down exactly one tile height and loops, using `transform` only | Seamless loop, runs on the GPU | |
+
+| Mood | Look | Motion |
+|---|---|---|
+| Sunny | The clear sky plus a low warm sun on the right (`--sky-glow`) | None |
+| Drizzling | Light grey veil (`--sky-cloud-shadow` at 35%), sparse short drops, 4° lean | Near strip 1.5s, far 2.1s per loop |
+| Rainy | Heavier grey veil (60%), dense streaks with a clear top and pine tail, 8° lean | Near 0.5s, far 0.68s |
+| Thunderstorm | Pine veil (`rgba(31, 59, 46, 0.26)`), steepest and fastest rain, 14° lean, white flash | Near 0.38s, far 0.52s. Flash peaks 0.89s after the switch, echo at 1.07s, gone by 1.16s, then every 6s |
+| Winter morning | Cool pale veil (`--sky-2` at 55%), white flakes in two sizes | Near 11s, far 16s, plus a 4.5s and 6.5s side-to-side sway |
+
+- **Code:** `components/footer-weather.tsx` exports `WeatherFooter` (the footer shell), `WeatherMain` (a full-page `<main>`, used by `components/coming-soon.tsx`), `WeatherLayers` and `WeatherToggle`. Looks live in `app/globals.css` (`.wx-*`, `.wx-fade`).
+- **Accessibility:**
+  - The toggle's accessible name gives the current and the next weather; a polite live region announces each change.
+  - Layers are `aria-hidden` and take no pointer events.
+  - Lightning makes at most two flashes in any one second, under the limit of three (WCAG 2.3.1).
+  - Reduced motion keeps each look but stops every weather animation, flash included.
+- **Tokens:** `--sky-*`, `--sky-glow`, `--sky-cloud`, `--sky-cloud-shadow`, `--fg` (pine, for rain and the storm veil), `--duration-fast` (hover), `--ease-standard`. The 600ms cross-fade sits between `--duration-slower` and `--duration-emphasis` and is not tokenised.
+- **Usage rule:**
+  - One weather toggle per page.
+  - No colour outside the sky hues, the warm glow, white and pine (CLAUDE.md §3).
+  - Weather never changes text colour; copy must stay readable in every mood. On `/` the page's light veil behind the text does this; in the footer the veils stay light enough for pine text.
+  - In the footer, the weather layers fade in along `.wx-fade`, a longer, eased curve than the clouds' own fade, so the storm blends into the fold above.
+

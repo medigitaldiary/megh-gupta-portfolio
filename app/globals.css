@@ -67,7 +67,7 @@
   /* Geist — one typeface for display and body. --font-display and
      --font-sans both resolve to Geist Sans so every utility
      (font-display, font-sans) renders in the same face. Kalam stays on
-     --font-hand for the hero greeting. */
+     --font-hand for the hero greeting, the bento bike notes and the story strip. */
   --font-display: var(--font-geist-sans);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -397,6 +397,533 @@ section {
   to {
     opacity: 1;
     translate: 0 0;
+  }
+}
+
+/* About bento marquee (/preview/v5.4). The track holds the card row
+   twice; sliding it by -50% lands copy two exactly where copy one began,
+   so the loop has no seam. Hover, keyboard focus and the Pause button
+   (data-paused) hold it. Edges fade out with a mask. Reduced motion: no
+   drift, the duplicate hides and the row scrolls by hand. Explicit ask,
+   23 Nov 2026. Scoped: has no effect elsewhere. */
+.bento-marquee {
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 4%,
+    #000 96%,
+    transparent 100%
+  );
+}
+.bento-track {
+  animation: bento-drift 70s linear infinite;
+}
+.bento-marquee:hover .bento-track,
+.bento-marquee:focus-within .bento-track,
+:root:has(.full-photo) .bento-track,
+.bento-marquee:has([data-live="true"]) .bento-track,
+.bento-marquee[data-paused="true"] .bento-track {
+  animation-play-state: paused;
+}
+/* A photo opened at full size (components/full-photo.tsx): dark behind it, and
+   the page and the strip hold still. */
+:root:has(.full-photo) {
+  overflow: hidden;
+}
+.full-photo::backdrop {
+  background: rgba(31, 59, 46, 0.94);
+}
+/* Two photos in one card: the second eases in over the first and back out,
+   so they melt into each other. The Pause button holds it; hover does not. */
+.bento-blend {
+  animation: bento-blend 9s ease-in-out infinite;
+}
+/* A finished goal on a photo card: a pen line draws through the words. */
+.bento-done svg {
+  clip-path: inset(-40% 100% -40% -4%);
+}
+.bento-done[data-struck="true"] svg {
+  clip-path: inset(-40% -4%);
+  transition: clip-path 500ms ease-out 700ms;
+}
+/* Live dot on the countdown card: a ring grows out of it and fades. */
+.bento-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: inherit;
+  animation: bento-live 2s ease-out infinite;
+}
+@keyframes bento-live {
+  from {
+    opacity: 0.8;
+  }
+  80%,
+  to {
+    scale: 3;
+    opacity: 0;
+  }
+}
+/* Throttle dot on the bike card: pulses at rest, glows with the revs. */
+.bento-throttle-dot {
+  box-shadow: 0 0 0 calc(2px + var(--rev, 0) * 9px)
+    color-mix(in oklab, currentColor 45%, transparent);
+}
+.bento-throttle-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  animation: bento-live 2.2s ease-out infinite;
+}
+.bento-throttle[data-live="true"] .bento-throttle-dot::after {
+  animation: none;
+  opacity: 0;
+}
+.bento-throttle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+}
+.bento-marquee[data-paused="true"] .bento-throttle-dot::after,
+.bento-marquee[data-paused="true"] .bento-live::after,
+.bento-marquee[data-paused="true"] .bento-blend,
+.bento-marquee[data-paused="true"] [class*="bento-words-"] {
+  animation-play-state: paused;
+}
+/* Three photos in one card: the second and third take turns over the first.
+   The second leaves while the third covers it. */
+.bento-fade-2 {
+  animation: bento-fade-2 14s ease-in-out infinite;
+}
+.bento-fade-3 {
+  animation: bento-fade-3 14s ease-in-out infinite;
+}
+/* Their words: each leaves before the next comes, so they never overlap. */
+.bento-words-1 {
+  animation: bento-words-1 14s ease-in-out infinite;
+}
+.bento-words-2 {
+  animation: bento-words-2 14s ease-in-out infinite;
+}
+.bento-words-3 {
+  animation: bento-words-3 14s ease-in-out infinite;
+}
+@keyframes bento-words-1 {
+  0%,
+  24%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes bento-words-2 {
+  0%,
+  31%,
+  58%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  54% {
+    opacity: 1;
+  }
+}
+@keyframes bento-words-3 {
+  0%,
+  65%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  69%,
+  86% {
+    opacity: 1;
+  }
+}
+@keyframes bento-fade-2 {
+  0%,
+  24%,
+  72%,
+  100% {
+    opacity: 0;
+  }
+  34%,
+  70% {
+    opacity: 1;
+  }
+}
+@keyframes bento-fade-3 {
+  0%,
+  58%,
+  100% {
+    opacity: 0;
+  }
+  68%,
+  90% {
+    opacity: 1;
+  }
+}
+@keyframes bento-blend {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  50%,
+  80% {
+    opacity: 1;
+  }
+}
+@keyframes bento-drift {
+  to {
+    translate: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-marquee {
+    overflow-x: auto;
+    mask-image: none;
+    padding-inline: 1.5rem;
+  }
+  .bento-track {
+    animation: none;
+  }
+  .bento-words-1 {
+    animation: none;
+  }
+  .bento-blend,
+  .bento-throttle-dot::after,
+  .bento-live::after {
+    animation: none;
+    opacity: 0;
+  }
+  .bento-done[data-struck] svg {
+    clip-path: none;
+    transition: none;
+  }
+  .bento-track [data-copy="1"],
+  .bento-toggle {
+    display: none;
+  }
+}
+
+/* About story strip (/preview/v5.6, components/about-story). A strip that
+   drifts by script and holds while someone uses it.
+   The strip writes --road, --turn (scroll) and --rev, --jolt (throttle) on
+   .story-stage. Reduced motion: every movement below is off, the taps still
+   change what a card shows. Explicit ask, 27 Dec 2026. */
+/* Both ends melt into the page, road and skyline included, as on v5.5. */
+.story-stage {
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+}
+.story-strip {
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.story-strip::-webkit-scrollbar {
+  display: none;
+}
+.story-strip[data-dragging="true"],
+.story-strip[data-dragging="true"] * {
+  cursor: grabbing;
+}
+/* A painted scene that covers its card, so things placed on it by percent
+   stay on the same spot of the picture at any card size. */
+.story-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1536 / 1080;
+  min-width: 100%;
+  translate: -50% 0;
+}
+/* Lighter than the traveller, who has to stand out, with soft ends so no
+   tree is cut where two cities meet. */
+.story-skyline {
+  opacity: 0.55;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 4.5rem,
+    #000 calc(100% - 4.5rem),
+    transparent 100%
+  );
+}
+/* A walk while the strip drifts, a trot when someone pulls it along. */
+[data-slow="true"] {
+  --gait: 0.9s;
+}
+.story-road {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--bg) 0 26px,
+    transparent 26px 56px
+  );
+  background-position-x: var(--road, 0);
+}
+.story-leg,
+.story-stride {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.story-stride {
+  transform: rotate(-18deg);
+}
+.story-stride-back {
+  transform: rotate(20deg);
+}
+.story-wheel {
+  transform: rotate(var(--turn, 0deg));
+}
+.story-ride {
+  transform: translateX(var(--ride, 0));
+}
+.story-needle {
+  transform-origin: 50px 50px;
+  transform: rotate(calc(-120deg + (0.18 + var(--rev, 0) * 0.74) * 240deg));
+}
+.story-shake {
+  transform: translate(
+      calc(var(--rev, 0) * var(--jolt, 0) * 1.6px),
+      calc(var(--rev, 0) * var(--jolt, 0) * -1.2px)
+    )
+    scale(1.02);
+}
+.story-cone {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.story-strings path {
+  opacity: 0;
+}
+
+/* Mixer fader: a slim groove, filled in lilac up to an oatmeal cap. */
+.story-fader {
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 2.75rem;
+  height: calc(var(--h) * 0.25);
+  margin: 0;
+  background:
+    linear-gradient(var(--highlight), var(--highlight)) 50% 100% / 4px
+    var(--fill, 0%) no-repeat,
+    linear-gradient(var(--border), var(--border)) center / 4px 100% no-repeat;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.story-fader::-webkit-slider-thumb {
+  appearance: none;
+  width: 2rem;
+  height: 1.125rem;
+  border-radius: 4px;
+  background: linear-gradient(var(--fg) 44%, var(--bg) 44% 56%, var(--fg) 56%);
+  box-shadow: var(--shadow-md);
+}
+.story-fader::-moz-range-thumb {
+  width: 2rem;
+  height: 1.125rem;
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(var(--fg) 44%, var(--bg) 44% 56%, var(--fg) 56%);
+}
+.story-fader:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-go .story-leg {
+    animation: story-leg var(--gait, 0.44s) ease-in-out infinite alternate;
+  }
+  .story-go .story-leg-back {
+    animation-direction: alternate-reverse;
+  }
+  .story-go .story-stride {
+    animation: story-stride var(--gait, 0.44s) ease-in-out infinite alternate;
+  }
+  .story-go .story-stride-back {
+    animation-direction: alternate-reverse;
+  }
+  .story-go .story-bob {
+    animation: story-bob calc(var(--gait, 0.44s) / 2) ease-in-out infinite
+      alternate;
+  }
+  .story-trot {
+    animation: story-trot 5s linear;
+  }
+  [data-beat="true"] .story-cone {
+    animation: story-cone 0.5s ease-out infinite;
+  }
+  [data-beat="true"] .story-lit {
+    animation: story-lit 1s ease-in-out infinite;
+  }
+  .story-jump {
+    animation: story-jump 0.5s ease-in-out infinite;
+  }
+  .story-strings path {
+    animation: story-string 1.4s ease-out both;
+  }
+  .story-flash {
+    animation: story-flash 0.6s ease-out;
+  }
+  .story-pump {
+    animation: story-pump 0.35s ease-out;
+  }
+  .story-flex {
+    transform-origin: 50% 100%;
+    animation: story-pump 0.45s ease-out;
+  }
+}
+.story-cap {
+  animation: story-cap 1.5s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-cap {
+    display: none;
+  }
+  .story-wheel,
+  .story-shake,
+  .story-ride {
+    transform: none;
+  }
+}
+@keyframes story-leg {
+  from {
+    transform: rotate(-17deg);
+  }
+  to {
+    transform: rotate(17deg);
+  }
+}
+@keyframes story-stride {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes story-bob {
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+/* Out past the right edge, then back in from the left. */
+@keyframes story-trot {
+  0% {
+    transform: none;
+  }
+  55% {
+    transform: translateX(320%);
+  }
+  55.01% {
+    transform: translateX(-240%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes story-cone {
+  0% {
+    transform: scale(calc(1 + var(--level, 0) * 0.14));
+  }
+  60%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes story-lit {
+  50% {
+    opacity: 0.8;
+  }
+}
+@keyframes story-jump {
+  50% {
+    transform: translateY(-2.5%);
+  }
+}
+@keyframes story-string {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.9;
+    transform: translateY(-0.6px);
+  }
+  8% {
+    transform: translateY(0.6px);
+  }
+  12% {
+    transform: translateY(-0.5px);
+  }
+  16% {
+    transform: translateY(0.5px);
+  }
+  22% {
+    transform: translateY(-0.35px);
+  }
+  28% {
+    transform: translateY(0.35px);
+  }
+  36% {
+    transform: translateY(-0.2px);
+  }
+  44% {
+    transform: translateY(0.2px);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes story-cap {
+  0% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-75%) rotate(200deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  90% {
+    opacity: 1;
+    transform: rotate(360deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(360deg);
+  }
+}
+@keyframes story-flash {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes story-pump {
+  40% {
+    transform: scale(1.05);
   }
 }
 
