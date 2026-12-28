@@ -11,7 +11,6 @@ export type MixLevels = { lights: number; sound: number; crowd: number };
 
 export type Story = {
   trotting: boolean;
-  grownUp: boolean;
   suit: boolean;
   workOpen: boolean;
   mix: MixLevels;
@@ -25,7 +24,7 @@ export type Story = {
 export type StoryActions = {
   trot: () => void;
   trotDone: () => void;
-  toggle: (what: "grownUp" | "suit" | "workOpen") => void;
+  toggle: (what: "suit" | "workOpen") => void;
   setMix: (level: keyof MixLevels, value: number) => void;
   strum: () => void;
   throwCap: () => void;
@@ -151,13 +150,19 @@ function Goal({ children }: { children: string }) {
 }
 
 // A blank print for a photo Megh has yet to send. Swap for <Photo> before launch.
-function BlankPrint({ className = "" }: { className?: string }) {
+function BlankPrint({
+  className = "",
+  label = "Photo to come",
+}: {
+  className?: string;
+  label?: string;
+}) {
   return (
     <span
       className={`absolute top-[9%] left-1/2 flex h-[58%] w-[62%] md:top-[12%] md:h-[62%] md:w-[66%] flex-col rounded-[4px] bg-bg-elevated p-[4%] pb-[11%] shadow-md ${className}`}
     >
       <span className="grid flex-1 place-items-center rounded-[4px] border border-border bg-bg px-1 text-center font-mono text-[9px] text-fg-muted uppercase leading-relaxed tracking-[0.12em] md:text-[10px]">
-        Photo to come
+        {label}
       </span>
     </span>
   );
@@ -202,37 +207,14 @@ export function Farm({ copy, story, act }: CardProps) {
   );
 }
 
-export function Cousins({ copy, story, act }: CardProps) {
-  return (
-    <button
-      type="button"
-      aria-pressed={story.grownUp}
-      aria-label="Me and my cousins. Tap to switch between then and now."
-      tabIndex={copy ? -1 : undefined}
-      onClick={() => act.toggle("grownUp")}
-      className={`${CARD} ${PRESS} ${SHAPE.small} bg-highlight text-fg`}
-    >
-      {/* Two prints. Tapping brings the back one to the front. */}
-      <BlankPrint
-        className={`transition-[transform,opacity] duration-400 ${
-          story.grownUp
-            ? "-translate-x-1/2 -rotate-3"
-            : "-translate-x-[42%] rotate-6 opacity-70"
-        }`}
-      />
-      <BlankPrint
-        className={`transition-[transform,opacity] duration-400 ${
-          story.grownUp
-            ? "-z-1 -translate-x-[58%] -rotate-9 opacity-70"
-            : "-translate-x-1/2 -rotate-2"
-        }`}
-      />
-      <span className={CAPTION}>
-        {story.grownUp ? "And now" : "Me and my cousins, then"}
-      </span>
-    </button>
-  );
-}
+// TODO: a still from the music video, and the YouTube link. With both in, this
+// becomes a link card: the still, a play mark, and the video in a new tab.
+export const Channel = () => (
+  <div className={`${CARD} ${SHAPE.small} bg-highlight text-fg`}>
+    <BlankPrint className="-translate-x-1/2 -rotate-2" label="Video to come" />
+    <span className={CAPTION}>Started a YouTube channel</span>
+  </div>
+);
 
 export function LilacSuit({ copy, story, act }: CardProps) {
   return (

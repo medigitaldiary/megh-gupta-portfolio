@@ -14,8 +14,8 @@ import {
   Backstage,
   Bike,
   type CardProps,
+  Channel,
   Convocation,
-  Cousins,
   Crew,
   Diwali,
   Farm,
@@ -48,7 +48,7 @@ const CITIES: { name: string; skyline: string; cards: Card[] }[] = [
   {
     name: "Lucknow",
     skyline: "lucknow",
-    cards: [Farm, Cousins, LilacSuit],
+    cards: [Farm, Channel, LilacSuit],
   },
   {
     name: "Goa",
@@ -65,7 +65,6 @@ type Card = (props: CardProps) => ReactNode;
 
 const START: Story = {
   trotting: false,
-  grownUp: false,
   suit: false,
   workOpen: false,
   // House lights a little up, so the crew can be seen before anyone plays.
