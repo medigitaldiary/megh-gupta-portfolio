@@ -60,12 +60,12 @@ export function Throttle({ duplicate }: { duplicate: boolean }) {
       onClick={(e) => {
         if (e.detail === 0) tap(true);
       }}
-      className="bento-throttle pointer-events-none absolute bottom-0 left-0 h-[64%] w-[66%] select-none rounded-[18px] text-fg"
+      className="bento-throttle pointer-events-none absolute bottom-0 left-0 h-[78%] w-[66%] select-none rounded-[18px] text-fg"
     >
       {/* Sits on the throttle hand in the GT650 photo. New photo, new spot. */}
       <span
         aria-hidden="true"
-        className="pointer-events-auto absolute top-[20.3%] left-[44.2%] grid size-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-none place-items-center rounded-full"
+        className="pointer-events-auto absolute top-[16.9%] left-[44.2%] grid size-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-none place-items-center rounded-full"
       >
         <span className="bento-throttle-dot relative size-3 rounded-full bg-fg" />
       </span>
@@ -73,7 +73,7 @@ export function Throttle({ duplicate }: { duplicate: boolean }) {
         viewBox="0 0 50 100"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="absolute top-[27%] left-[14%] h-[51%] w-[26%] overflow-visible"
+        className="absolute top-[24%] left-[14%] h-[57%] w-[26%] overflow-visible"
         fill="none"
         stroke="currentColor"
         strokeWidth={1.8}

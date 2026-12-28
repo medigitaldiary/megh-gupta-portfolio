@@ -60,7 +60,8 @@ const P = {
   bike: {
     src: "/images/about/gt650.webp",
     alt: "Megh standing over a green GT650 motorcycle in front of a gated house.",
-    position: "50% 35%",
+    // Low crop: the whole bike shows. The throttle dot is placed for this.
+    position: "50% 90%",
   },
   hyrox: {
     src: "/images/about/hyrox.webp",
