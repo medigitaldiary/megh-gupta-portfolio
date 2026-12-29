@@ -625,17 +625,12 @@ export function AboutBento({
       }`}
     >
       {/* Fold 4: person. Would I want to work with them? */}
-      <div className="mx-auto max-w-6xl px-6 md:px-8">
+      <div className="mx-auto max-w-[76rem] px-6 md:px-8">
         <div
           data-reveal
           className="grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12"
         >
           <div>
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-fg-muted">
-              <span data-hl-word>
-                {flow?.index ? `${flow.index} · About` : "About"}
-              </span>
-            </p>
             <h2
               id="about-heading"
               className="font-display text-3xl leading-[1.1] tracking-tight text-fg md:text-5xl"
@@ -646,7 +641,7 @@ export function AboutBento({
           <div className="space-y-4 text-base leading-[1.6] text-fg-muted">
             <p>
               I&apos;m a product manager at the fintech × AI-tooling
-              intersection. Founding PM at BondScanner, where I&apos;m making
+              intersection. I was the founding PM at BondScanner, where I made
               the retail bond market feel less like a spreadsheet and more like
               an app. Before that, platform PM at Ultra: growth loops and
               reinvestment that added a real ₹50cr of AUM.
@@ -672,7 +667,7 @@ export function AboutBento({
         </div>
       </div>
 
-      <div className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 md:mt-8 md:px-8">
+      <div className="mx-auto mt-6 flex max-w-[76rem] flex-wrap items-center justify-between gap-4 px-6 md:mt-8 md:px-8">
         {flow?.leadOut ? (
           <FoldLeadOut {...flow.leadOut} className="" />
         ) : (
