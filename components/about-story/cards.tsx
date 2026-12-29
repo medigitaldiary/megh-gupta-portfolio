@@ -96,7 +96,7 @@ function Photo({
 
 function City({ children }: { children: string }) {
   return (
-    <h3 className="pointer-events-none absolute bottom-4 left-4 font-display font-medium text-[calc(var(--h)*0.16)] text-fg leading-none tracking-[-0.05em] md:bottom-5 md:left-6">
+    <h3 className="pointer-events-none absolute bottom-4 left-4 font-display text-[min(calc(var(--h)*0.16),3rem)] text-fg leading-none tracking-tight md:bottom-5 md:left-6">
       {children}
     </h3>
   );
@@ -617,78 +617,7 @@ export function Bike({ copy, act }: CardProps) {
       <span className={`absolute bottom-5 left-4 md:left-6 ${HINT}`}>
         Twist the throttle, hold it
       </span>
-      <RevCounter />
     </button>
-  );
-}
-
-// Reads --rev (0 to 1), which the strip sets while the engine runs.
-function RevCounter() {
-  const point = (turn: number, r: number) => {
-    const a = ((turn * 240 - 210) * Math.PI) / 180;
-    return `${(50 + Math.cos(a) * r).toFixed(2)} ${(50 + Math.sin(a) * r).toFixed(2)}`;
-  };
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      aria-hidden="true"
-      className="absolute right-3 bottom-3 w-[27%] md:right-4 md:bottom-4"
-    >
-      <circle
-        cx="50"
-        cy="50"
-        r="48"
-        fill="#0e1c16"
-        stroke="var(--border)"
-        strokeWidth="1.5"
-      />
-      <path
-        d={Array.from(
-          { length: 29 },
-          (_, i) => `M${point(i / 28, i % 4 ? 41 : 37)}L${point(i / 28, 44)}`,
-        ).join("")}
-        stroke="var(--fg)"
-        strokeWidth="1"
-      />
-      {/* Redline: the last thousand revs. */}
-      <path
-        d={`M${point(6 / 7, 45.5)}A45.5 45.5 0 0 1 ${point(1, 45.5)}`}
-        fill="none"
-        stroke="var(--highlight)"
-        strokeWidth="2.5"
-      />
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => {
-        const [x, y] = point(n / 7, 29).split(" ");
-        return (
-          <text
-            key={n}
-            x={x}
-            y={y}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fill="var(--fg)"
-            className="font-mono text-[8px]"
-          >
-            {n}
-          </text>
-        );
-      })}
-      <text
-        x="50"
-        y="77"
-        textAnchor="middle"
-        fill="var(--fg-muted)"
-        className="font-mono text-[5.5px]"
-      >
-        x1000 rpm
-      </text>
-      <path
-        className="story-needle"
-        d="M48.6 58L49.4 15H50.6L51.4 58z"
-        fill="var(--highlight)"
-      />
-      <circle cx="50" cy="50" r="5" fill="var(--fg)" />
-    </svg>
   );
 }
 

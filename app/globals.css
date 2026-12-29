@@ -191,6 +191,7 @@ p [data-hl-word]::before {
 .tone-pine p [data-hl-word],
 p.tone-pine [data-hl-word] {
   color: var(--accent-fg);
+  padding-right: 0.5em;
 }
 
 .tone-pine p [data-hl-word]::before,
@@ -692,10 +693,6 @@ section {
 }
 .story-ride {
   transform: translateX(var(--ride, 0));
-}
-.story-needle {
-  transform-origin: 50px 50px;
-  transform: rotate(calc(-120deg + (0.18 + var(--rev, 0) * 0.74) * 240deg));
 }
 .story-shake {
   transform: translate(

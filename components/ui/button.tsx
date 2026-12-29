@@ -59,14 +59,23 @@ const SIZE_PAD: Record<ButtonSize, string> = {
   touch: "min-h-11 px-5",
 };
 
+// The secondary pill draws a 1.5px border, which browsers round to whole
+// device pixels. A fixed height (border included) keeps a secondary at
+// exactly the primary's height at every size: 36, 40, 44 and 44px.
+const SECONDARY_PAD: Record<ButtonSize, string> = {
+  sm: "h-9 px-[calc(1rem-1.5px)]",
+  md: "h-10 px-[calc(1.25rem-1.5px)]",
+  lg: "h-11 px-[calc(1.5rem-1.5px)]",
+  touch: "min-h-11 px-[calc(1.25rem-1.5px)]",
+};
+
 export function buttonStyles({
   variant = "primary",
   size = "md",
   className = "",
 }: SharedProps) {
-  return [BASE, VARIANT[variant], SIZE_PAD[size], className]
-    .filter(Boolean)
-    .join(" ");
+  const pad = variant === "secondary" ? SECONDARY_PAD[size] : SIZE_PAD[size];
+  return [BASE, VARIANT[variant], pad, className].filter(Boolean).join(" ");
 }
 
 export const Button = forwardRef<
