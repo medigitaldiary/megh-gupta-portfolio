@@ -815,7 +815,7 @@ function BarView({
                 className={`relative flex h-11 items-center gap-2 overflow-hidden border pr-3 pl-2 transition-[translate,border-color] duration-150 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none ${
                   i === 0 ? "rounded-l-full" : "rounded-l-md"
                 } ${i === last ? "rounded-r-full" : "rounded-r-md"} ${
-                  i === last
+                  release.current
                     ? "border-fg bg-fg text-bg"
                     : "border-border bg-bg-elevated text-fg group-hover:border-fg"
                 }`}
@@ -889,14 +889,14 @@ function BarView({
       </div>
 
       <ol className="space-y-2 sm:hidden">
-        {[...releases].reverse().map((release, i) => (
+        {[...releases].reverse().map((release) => (
           <li key={release.key}>
             <button
               type="button"
               aria-label={label(release)}
               onClick={() => onOpen(release.key)}
               className={`flex w-full items-center gap-3 rounded-full border py-1.5 pr-4 pl-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-                i === 0
+                release.current
                   ? "border-fg bg-fg text-bg"
                   : "border-border bg-bg-elevated text-fg"
               }`}
@@ -908,7 +908,7 @@ function BarView({
                 </span>
                 <span
                   className={`block truncate text-xs ${
-                    i === 0 ? "text-bg/80" : "text-fg-muted"
+                    release.current ? "text-bg/80" : "text-fg-muted"
                   }`}
                 >
                   {release.role}
@@ -916,7 +916,7 @@ function BarView({
               </span>
               <span
                 className={`shrink-0 font-mono text-[10px] uppercase tracking-wider ${
-                  i === 0 ? "text-bg/80" : "text-fg-subtle"
+                  release.current ? "text-bg/80" : "text-fg-subtle"
                 }`}
               >
                 {durationLabel(release.startYm, release.endYm)}
