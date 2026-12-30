@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useMemo, useRef } from "react";
+import { type RefObject, useEffect, useMemo } from "react";
 import {
   type EngineClip,
   loadEngineClip,
@@ -14,15 +14,36 @@ import {
 // A finger that starts a swipe on the card should not rev the bike.
 const SWIPE_MS = 130;
 
-export function useEngine(target: RefObject<HTMLElement | null>) {
-  const closeRef = useRef<() => void>(undefined);
+// One audio context for the page, shared by both copies of a looping card.
+let ctx: AudioContext | null = null;
 
+// Phones allow sound only from inside a finished tap, never while a finger is
+// going down. Any tap on the page unlocks it, so a later hold sounds at once.
+// If the hold is the first touch, its own end unlocks it and the rev plays then.
+const UNLOCKS = ["touchend", "click", "keydown"] as const;
+function unlock() {
+  ctx ??= new AudioContext();
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
+}
+
+// iPhones mute web sound in silent mode unless it is marked as playback. Set
+// only while the engine runs, so it does not hold up the visitor's own music.
+// Safari only, and not in TypeScript's DOM types yet.
+function playOnSilent(on: boolean) {
+  const { audioSession } = navigator as Navigator & {
+    audioSession?: { type: string };
+  };
+  if (audioSession) audioSession.type = on ? "playback" : "auto";
+}
+
+export function useEngine(target: RefObject<HTMLElement | null>) {
   const controls = useMemo(() => {
-    let ctx: AudioContext | null = null;
     let clip: EngineClip | null = null;
     let frame = 0;
     let pending: ReturnType<typeof setTimeout> | undefined;
     let held = false;
+    // From a press until its sound ends.
+    let sounding = false;
     // A touch that ended before the swipe check: a tap, if a click follows.
     let quick = false;
     // Bumped by stop(), so a clip still loading knows it is no longer wanted.
@@ -30,6 +51,8 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
 
     const stop = () => {
       turn++;
+      if (sounding) playOnSilent(false);
+      sounding = false;
       cancelAnimationFrame(frame);
       clearTimeout(pending);
       pending = undefined;
@@ -39,11 +62,6 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
       target.current?.style.removeProperty("--rev");
       target.current?.style.removeProperty("--jolt");
       target.current?.removeAttribute("data-live");
-    };
-    closeRef.current = () => {
-      stop();
-      void ctx?.close();
-      ctx = null;
     };
 
     const run = () => {
@@ -61,8 +79,9 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
     };
 
     const start = async () => {
-      ctx ??= new AudioContext();
-      void ctx.resume();
+      sounding = true;
+      playOnSilent(true);
+      unlock();
       held = true;
       if (clip) {
         clip.hold();
@@ -70,7 +89,11 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
       }
       const mine = ++turn;
       const buffer = await loadEngineClip().catch(() => null);
-      if (!buffer || !ctx || mine !== turn) return;
+      if (mine !== turn) return;
+      if (!buffer || !ctx) {
+        stop();
+        return;
+      }
       clip = playEngineClip(ctx, buffer);
       if (!held) clip.release();
       target.current?.setAttribute("data-live", "true");
@@ -98,9 +121,8 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
         pending = undefined;
         if (!held) return;
         held = false;
-        // Phones allow sound only once the first touch ends. The clip waits at
-        // its start until then, so that touch still plays a full rev.
-        void ctx?.resume();
+        // Still locked: the clip waits at its start until unlock() runs, so
+        // that touch plays a full rev.
         clip?.release();
       },
       /** From a click. `alone`: no pointer behind it, so nothing has played. */
@@ -120,9 +142,12 @@ export function useEngine(target: RefObject<HTMLElement | null>) {
       if (document.hidden) controls.stop();
     };
     document.addEventListener("visibilitychange", onHide);
+    for (const type of UNLOCKS) document.addEventListener(type, unlock, true);
     return () => {
+      for (const type of UNLOCKS)
+        document.removeEventListener(type, unlock, true);
       document.removeEventListener("visibilitychange", onHide);
-      closeRef.current?.();
+      controls.stop();
     };
   }, [controls]);
 
