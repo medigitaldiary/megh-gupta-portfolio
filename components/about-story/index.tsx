@@ -472,6 +472,7 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
       <div
         ref={stage}
         data-reveal
+        data-paused={paused ? "true" : undefined}
         className="story-stage relative mt-12 [--g:0.75rem] [--h:clamp(20rem,min(58svh,86vw),33.75rem)] md:mt-16 md:[--g:1rem]"
       >
         {/* biome-ignore lint/a11y/useSemanticElements: a scroll area, not a form group. */}

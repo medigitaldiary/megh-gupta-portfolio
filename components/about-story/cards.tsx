@@ -2,6 +2,7 @@ import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BikeRider, Horse } from "@/components/about-story/silhouettes";
 import { PlacePin } from "@/components/place-pin";
+import { SongLink, SongPhotos } from "@/components/song-video";
 
 // The cards of the story strip. The strip is drawn twice so it can loop, and
 // both copies read the same `story` state, so they never disagree. `copy` 1
@@ -244,13 +245,23 @@ export function FarmRide({ copy, story, act }: CardProps) {
   );
 }
 
-// TODO: a still from the music video, and the YouTube link. With both in, this
-// becomes a link card: the still, a play mark, and the video in a new tab.
-export const Channel = () => (
-  <div className={`${CARD} ${SHAPE.small} bg-highlight text-fg`}>
-    <BlankPrint className="-translate-x-1/2 -rotate-2" label="Video to come" />
-    <span className={CAPTION}>Started a YouTube channel</span>
-  </div>
+export const Channel = ({ copy }: CardProps) => (
+  <SongLink
+    duplicate={copy > 0}
+    className={`${CARD} ${PRESS} ${SHAPE.small} bg-highlight text-fg`}
+  >
+    <span className="absolute top-[6%] left-1/2 aspect-[4/5] h-[54%] md:h-[66%] -translate-x-1/2 -rotate-2 rounded-[4px] bg-bg-elevated p-[2.5%] shadow-md">
+      <span className="relative block size-full overflow-hidden rounded-[4px]">
+        <SongPhotos sizes="(min-width: 768px) 10rem, 7rem" />
+      </span>
+    </span>
+    <span className={CAPTION}>
+      Started a YouTube channel
+      <span className="block text-[10px] md:text-xs">
+        Someone to Me, acoustic
+      </span>
+    </span>
+  </SongLink>
 );
 
 export function LilacSuit({ copy, story, act }: CardProps) {
