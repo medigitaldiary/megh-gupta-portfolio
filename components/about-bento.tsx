@@ -37,8 +37,9 @@ type Card =
       /** Press-and-hold engine sound, pinned to the handlebar in the bike photo. */
       throttle?: boolean;
     }
-  /** Whole photo, uncropped. Opens at full size on a press. */
-  | { kind: "full"; photo: Photo; label: string }
+  /** Whole photo, uncropped. Opens at full size on a press. The card blends
+   * to the second photo and back, and both open together. */
+  | { kind: "full"; photo: Photo; second?: Photo; label: string }
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
   | { kind: "type"; label: string; thumbs?: Photo[] }
   | { kind: "split"; photo: Photo; words: [string, string, string] }
@@ -120,6 +121,25 @@ const P = {
     alt: "Megh with a crochet tote bag, between a yellow and a blue Goan house.",
     position: "50% 60%",
   },
+  techie: {
+    src: "/images/about/backstage-techie.webp",
+    alt: "Megh from behind, filming a stage on a phone, in a black T-shirt that says Techie and Megh.",
+    position: "50% 42%",
+  },
+  farmFront: {
+    src: "/images/about/farm-front.webp",
+    alt: "Megh riding a dark brown horse towards the camera on a farm, patting its neck.",
+    position: "50% 42%",
+  },
+  // Cropped close: the horse is small in the full pictures.
+  farmSide: {
+    src: "/images/about/farm-side-crop.webp",
+    alt: "Megh riding the horse across the farm, seen from the side.",
+  },
+  farmAway: {
+    src: "/images/about/farm-away-crop.webp",
+    alt: "Megh on the horse from behind, facing the trees.",
+  },
 } satisfies Record<string, Photo>;
 
 // Eleven frames in story order: Lucknow (1 to 3), Goa (4 to 7), Bangalore
@@ -141,8 +161,15 @@ const COLUMNS: Column[] = [
   {
     id: "lucknow-early",
     size: "stack",
-    // TODO: swap for a photo from Megh's Lucknow years.
-    top: { kind: "placeholder", label: "Lucknow, photo to come" },
+    top: {
+      kind: "photo",
+      photo: P.farmFront,
+      title: "Farm days",
+      fades: [
+        { photo: P.farmSide, caption: "Slow laps" },
+        { photo: P.farmAway, caption: "One more round" },
+      ],
+    },
     bottom: { kind: "type", label: "Fashion came early" },
   },
   {
@@ -173,7 +200,12 @@ const COLUMNS: Column[] = [
         { photo: P.nehru, caption: "Diwali on campus" },
       ],
     },
-    bottom: { kind: "full", photo: P.crew, label: "Backstage crew" },
+    bottom: {
+      kind: "full",
+      photo: P.crew,
+      second: P.techie,
+      label: "Backstage",
+    },
   },
   {
     id: "goa-studio",
@@ -244,6 +276,22 @@ function Fill({ photo, sizes }: { photo: Photo; sizes: string }) {
       className="object-cover"
       style={photo.position ? { objectPosition: photo.position } : undefined}
     />
+  );
+}
+
+// The caption on a card that fades through photos, one size for all of them.
+// Small card, small type: a darker foot than SCRIM, and no top.
+function FadeWords({
+  className,
+  children,
+}: {
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="tone-pine absolute inset-0 flex items-end bg-[linear-gradient(180deg,rgba(31,59,46,0)_35%,rgba(31,59,46,0.8)_72%,rgba(31,59,46,0.92)_100%)] p-2 text-[10px] text-fg leading-tight md:whitespace-nowrap md:p-2.5 md:text-[11px]">
+      <span className={className}>{children}</span>
+    </div>
   );
 }
 
@@ -391,7 +439,7 @@ function CardBody({
               <Fill photo={{ ...card.blend, alt: "" }} sizes={sizes} />
             </div>
           )}
-          {(card.title || card.note) && (
+          {(card.title || card.note) && !card.fades && (
             // Small line top-right, big word bottom-left: type stays off faces.
             <div
               className={`tone-pine absolute inset-0 flex flex-col justify-end p-3 md:p-4 ${SCRIM}`}
@@ -402,7 +450,7 @@ function CardBody({
                 </span>
               )}
               <span
-                className={`font-display leading-none tracking-[-0.04em] text-fg ${card.fades ? "bento-words-1" : ""} ${
+                className={`font-display leading-none tracking-[-0.04em] text-fg ${
                   big
                     ? // Seven letters is the longest word that fits, one step down.
                       (card.title?.length ?? 0) > 6
@@ -418,6 +466,9 @@ function CardBody({
               {card.throttle && <Throttle duplicate={duplicate} />}
             </div>
           )}
+          {card.fades && (
+            <FadeWords className="bento-words-1">{card.title}</FadeWords>
+          )}
           {card.fades?.map((fade, i) => (
             // On top of the title, so each photo shows only its own words.
             <div
@@ -426,16 +477,11 @@ function CardBody({
               className={`bento-blend absolute inset-0 ${i === 0 ? "bento-fade-2" : "bento-fade-3"}`}
             >
               <Fill photo={{ ...fade.photo, alt: "" }} sizes={sizes} />
-              {/* Small card, small type: a darker foot than SCRIM, and no top. */}
-              <div className="tone-pine absolute inset-0 flex items-end bg-[linear-gradient(180deg,rgba(31,59,46,0)_35%,rgba(31,59,46,0.8)_72%,rgba(31,59,46,0.92)_100%)] p-2 text-[10px] text-fg leading-tight md:whitespace-nowrap md:p-2.5 md:text-[11px]">
-                <span className={i === 0 ? "bento-words-2" : "bento-words-3"}>
-                  {fade.pin ? (
-                    <PlacePin>{fade.caption}</PlacePin>
-                  ) : (
-                    fade.caption
-                  )}
-                </span>
-              </div>
+              <FadeWords
+                className={i === 0 ? "bento-words-2" : "bento-words-3"}
+              >
+                {fade.pin ? <PlacePin>{fade.caption}</PlacePin> : fade.caption}
+              </FadeWords>
             </div>
           ))}
         </>
@@ -445,6 +491,7 @@ function CardBody({
         <FullPhoto
           src={card.photo.src}
           alt={card.photo.alt}
+          second={card.second}
           label={card.label}
           sizes={sizes}
           duplicate={duplicate}
