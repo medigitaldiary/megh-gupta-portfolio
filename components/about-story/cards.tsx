@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BikeRider, Horse } from "@/components/about-story/silhouettes";
 import { PlacePin } from "@/components/place-pin";
 import { SongLink, SongPhotos } from "@/components/song-video";
+import { PONDY_TRIP } from "@/lib/pondy-trip";
 
 // The cards of the story strip. The strip is drawn twice so it can loop, and
 // both copies read the same `story` state, so they never disagree. `copy` 1
@@ -682,10 +683,12 @@ export function Bike({ copy, act }: CardProps) {
 }
 
 export function Pondy({ copy, story, act }: CardProps) {
+  // Each tap takes a photo: a flash, then the next one from the trip.
+  const shown = story.snaps % PONDY_TRIP.length;
   return (
     <button
       type="button"
-      aria-label="Done: ride to Pondy. Tap to take a photo."
+      aria-label={`Done: ride to Pondy. Photo ${shown + 1} of ${PONDY_TRIP.length}: ${PONDY_TRIP[shown].alt} Tap for the next one.`}
       tabIndex={copy ? -1 : undefined}
       onClick={act.snap}
       className={`tone-pine ${CARD} ${PRESS} ${SHAPE.tall} bg-bg text-fg`}
@@ -702,12 +705,18 @@ export function Pondy({ copy, story, act }: CardProps) {
           story.snaps > 0 ? "story-pump" : ""
         }`}
       >
-        <Photo
-          src="camera"
-          alt=""
-          sizes="(min-width: 768px) 10rem, 6rem"
-          position="50% 30%"
-        />
+        {PONDY_TRIP.map((photo, i) => (
+          <Image
+            key={photo.src}
+            src={photo.src}
+            alt=""
+            fill
+            sizes="(min-width: 768px) 10rem, 6rem"
+            draggable={false}
+            className={`object-cover ${i === shown ? "" : "opacity-0"}`}
+            style={{ objectPosition: photo.position }}
+          />
+        ))}
       </span>
       {story.snaps > 0 && (
         <span
