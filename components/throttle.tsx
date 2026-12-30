@@ -60,7 +60,7 @@ export function Throttle({ duplicate }: { duplicate: boolean }) {
       onClick={(e) => {
         if (e.detail === 0) tap(true);
       }}
-      className="bento-throttle pointer-events-none absolute bottom-0 left-0 h-[78%] w-[66%] select-none rounded-[18px] text-fg"
+      className="bento-throttle pointer-events-none absolute bottom-0 left-0 h-[78%] w-[66%] select-none [-webkit-touch-callout:none] rounded-[18px] text-fg"
     >
       {/* Sits on the throttle hand in the GT650 photo. New photo, new spot. */}
       <span
