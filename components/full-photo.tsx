@@ -3,11 +3,12 @@
 import Image from "next/image";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { FadeWords } from "@/components/fade-words";
 import { IconButton } from "@/components/ui";
 
-// A small card that shows a whole 4:3 photo, uncropped, with its name laid over
-// the foot. Pressing it opens the photo at full size. Esc, the close button or
-// a click anywhere outside the photo closes it.
+// A small card filled by a photo, with its name over the foot. Pressing it
+// opens the photo at full size. Esc, the close button or a click anywhere
+// outside the photo closes it.
 
 type Props = {
   src: string;
@@ -43,7 +44,7 @@ export function FullPhoto({
         onClick={() => setOpen(true)}
         className="tone-pine absolute inset-0 cursor-pointer rounded-[18px] bg-bg text-left text-fg focus-visible:outline-2 focus-visible:outline-fg focus-visible:-outline-offset-4"
       >
-        <span className="absolute inset-x-0 top-0 block aspect-[4/3]">
+        <span className="absolute inset-0 overflow-hidden rounded-[18px]">
           <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
           {second && (
             <span className="bento-blend absolute inset-0">
@@ -61,10 +62,7 @@ export function FullPhoto({
               />
             </span>
           )}
-          <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(31,59,46,0)_80%,var(--bg)_100%)]" />
-        </span>
-        <span className="absolute inset-x-2 bottom-2 whitespace-nowrap text-[10px] leading-none md:inset-x-3 md:bottom-3 md:text-sm md:leading-none">
-          {label}
+          <FadeWords>{label}</FadeWords>
         </span>
       </button>
       {open &&
