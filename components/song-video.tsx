@@ -4,10 +4,14 @@ import type { ReactNode } from "react";
 // The acoustic version Megh arranged, as a link card on both About strips
 // (bento row and story strip). The whole card opens the video in a new tab.
 
-// Three 4:5 pictures the card fades through.
-// TODO: stills from the video. Swap the files for Megh's illustrated versions.
-const PICTURES = [1, 2, 3].map((n) => `/images/about/someone-to-me-${n}.webp`);
-const FADES = ["", "bento-blend bento-fade-2", "bento-blend bento-fade-3"];
+// Four 4:5 paintings of stills from the video. The card fades through them.
+const PICTURES = [1, 2, 3, 4].map((n) => `/images/about/song-${n}.webp`);
+const FADES = [
+  "",
+  "bento-blend song-fade-2",
+  "bento-blend song-fade-3",
+  "bento-blend song-fade-4",
+];
 
 export function SongPhotos({ sizes }: { sizes: string }) {
   return PICTURES.map((src, i) => (
@@ -18,7 +22,7 @@ export function SongPhotos({ sizes }: { sizes: string }) {
         fill
         sizes={sizes}
         draggable={false}
-        className="object-cover object-[50%_25%]"
+        className="object-cover object-[50%_12%]"
       />
     </span>
   ));
@@ -33,7 +37,7 @@ export function SongLink({
   className: string;
   /** Second copy in a loop: hidden from screen readers and the Tab key. */
   duplicate?: boolean;
-  /** A smaller arrow, tucked into the corner, for the bento card. */
+  /** The photo fills the card: a small arrow at the foot, clear of the face. */
   small?: boolean;
   children: ReactNode;
 }) {
@@ -50,7 +54,7 @@ export function SongLink({
     >
       {children}
       <span
-        className={`tone-pine absolute grid place-items-center rounded-full bg-bg text-fg transition-transform duration-150 group-hover/song:translate-x-0.5 group-hover/song:-translate-y-0.5 motion-reduce:transition-none ${small ? "top-1.5 right-1.5 size-5 md:top-2 md:right-2 md:size-6" : "top-2 right-2 size-6 md:top-3 md:right-3 md:size-8"}`}
+        className={`absolute grid place-items-center rounded-full transition-transform duration-150 group-hover/song:translate-x-0.5 group-hover/song:-translate-y-0.5 motion-reduce:transition-none ${small ? "bg-fg text-bg right-1.5 bottom-1.5 size-5 md:right-2 md:bottom-2 md:size-6" : "tone-pine bg-bg text-fg top-2 right-2 size-6 md:top-3 md:right-3 md:size-8"}`}
       >
         <svg
           viewBox="0 0 24 24"

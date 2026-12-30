@@ -301,8 +301,8 @@ Three CTA tiers. Primary and secondary are `<Button>` and `<ButtonLink>` in `com
 | **Scenes** | Painted images in palette mixes: farm and Pondy at dusk, stage (dim and lit layers plus a crowd layer), three skylines. Photos stay full colour. |
 | **Sound** | Only after a press. The GT650 is a real recording: a tap plays one rev, a hold climbs to the top and keeps one long note there until release (built from the recording's own beats). The rest is made in the browser. The stage goes quiet when Goa leaves the screen, the fold leaves the screen, or the tab is hidden. |
 | **Reduced motion** | No animation. Taps still swap photos, open the work and count reps. No drift and no Pause button. Arrow keys jump instead of gliding. |
-| **YouTube card** | A link card (`components/song-video.tsx`, shared with the §12b row, where it sits under "Learned guitar here"). It fades through three 4:5 pictures on the 14s loop. The whole card opens the video in a new tab, marked by an arrow in a pine circle. Pause holds the fade; reduced motion shows the first picture only. |
-| **To fill** | The work crew photo (a blank print until then), and illustrated versions of the three song pictures. |
+| **YouTube card** | A link card (`components/song-video.tsx`, shared with the §12b row, where it replaced the "Learned guitar here" card). It fades through four 4:5 paintings on a 16s loop. The whole card opens the video in a new tab, marked by an arrow in a pine circle. Pause holds the fade; reduced motion shows the first picture only. |
+| **To fill** | The work crew photo. It shows a blank print until then. |
 
 ## 13. Contact fold and booker
 

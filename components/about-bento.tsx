@@ -47,7 +47,7 @@ type Card =
   | { kind: "split"; photo: Photo; words: [string, string, string] }
   /** A pile of prints: a tap brings the next to the front. null is a blank. */
   | { kind: "prints"; prints: (Photo | null)[]; caption: string }
-  /** Fades through three stills of the song. Opens the video on YouTube. */
+  /** Fades through four paintings of the song. Opens the video on YouTube. */
   | { kind: "song"; label: string }
   /** Calendar page that counts down live to `date` (YYYY-MM-DD, India time). */
   | { kind: "countdown"; label: string; date: string }
@@ -177,10 +177,9 @@ const COLUMNS: Column[] = [
     bottom: { kind: "type", label: "Fashion came early" },
   },
   {
-    id: "lucknow-guitar",
+    id: "lucknow-song",
     size: "stack",
-    top: { kind: "type", label: "Learned guitar here" },
-    bottom: { kind: "song", label: "Someone to Me" },
+    top: { kind: "song", label: "Someone to Me" },
   },
   // Goa
   {
@@ -561,7 +560,8 @@ function CardBody({
           className="tone-pine absolute inset-0 overflow-hidden rounded-[18px] focus-visible:outline-2 focus-visible:outline-fg focus-visible:-outline-offset-4"
         >
           <SongPhotos sizes={sizes} />
-          <FadeWords>{card.label}</FadeWords>
+          {/* Two lines on phones, so the words stay clear of the arrow. */}
+          <FadeWords className="max-w-12 md:max-w-none">{card.label}</FadeWords>
         </SongLink>
       );
     case "countdown":
