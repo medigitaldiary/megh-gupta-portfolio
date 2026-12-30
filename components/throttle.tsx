@@ -36,6 +36,8 @@ export function Throttle({ duplicate }: { duplicate: boolean }) {
       tabIndex={duplicate ? -1 : undefined}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
+        // Twisting the throttle is not a drag of the strip.
+        e.stopPropagation();
         e.currentTarget.setPointerCapture(e.pointerId);
         press(false);
       }}
