@@ -19,6 +19,7 @@ import {
   Crew,
   Diwali,
   Farm,
+  FarmRide,
   FirstJob,
   Friends,
   Hyrox,
@@ -29,6 +30,7 @@ import {
   type Story,
   type StoryActions,
   Street,
+  Techie,
   WorkCrew,
 } from "@/components/about-story/cards";
 import { TRAVELLERS } from "@/components/about-story/silhouettes";
@@ -48,12 +50,21 @@ const CITIES: { name: string; skyline: string; cards: Card[] }[] = [
   {
     name: "Lucknow",
     skyline: "lucknow",
-    cards: [Farm, Channel, LilacSuit],
+    cards: [Farm, FarmRide, Channel, LilacSuit],
   },
   {
     name: "Goa",
     skyline: "goa",
-    cards: [Backstage, Crew, OpenMic, Convocation, Friends, Street, Diwali],
+    cards: [
+      Backstage,
+      Techie,
+      Crew,
+      OpenMic,
+      Convocation,
+      Friends,
+      Street,
+      Diwali,
+    ],
   },
   {
     name: "Bangalore",
@@ -66,6 +77,7 @@ type Card = (props: CardProps) => ReactNode;
 const START: Story = {
   trotting: false,
   suit: false,
+  ride: 0,
   workOpen: false,
   // House lights a little up, so the crew can be seen before anyone plays.
   mix: { lights: 0.35, sound: 0, crowd: 0 },
@@ -76,7 +88,7 @@ const START: Story = {
 };
 
 // One trip round the loop, and how long the strip waits after a touch.
-const LOOP_SECONDS = 100;
+const LOOP_SECONDS = 118;
 const TOUCH_WAIT_MS = 4000;
 const SCROLL_WAIT_MS = 1500;
 
@@ -398,6 +410,7 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
       if (!prefersCalm()) setStory((s) => ({ ...s, trotting: true }));
     },
     trotDone: () => setStory((s) => ({ ...s, trotting: false })),
+    callHorse: () => setStory((s) => ({ ...s, ride: (s.ride + 1) % 3 })),
     toggle: (what) => setStory((s) => ({ ...s, [what]: !s[what] })),
     setMix: (level, value) => {
       wake();

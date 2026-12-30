@@ -14,6 +14,8 @@ export type Story = {
   suit: boolean;
   workOpen: boolean;
   mix: MixLevels;
+  /** How close the horse is on the farm card: 0 far, 1 passing, 2 here. */
+  ride: number;
   /** Times each one-shot has been played. A new number replays it. */
   strums: number;
   caps: number;
@@ -24,6 +26,7 @@ export type Story = {
 export type StoryActions = {
   trot: () => void;
   trotDone: () => void;
+  callHorse: () => void;
   toggle: (what: "suit" | "workOpen") => void;
   setMix: (level: keyof MixLevels, value: number) => void;
   strum: () => void;
@@ -204,6 +207,40 @@ export function Farm({ copy, story, act }: CardProps) {
         </span>
       </div>
     </div>
+  );
+}
+
+// The same ride, three pictures: facing away, passing by, right here.
+const RIDE = ["farm-away", "farm-side", "farm-front"];
+
+export function FarmRide({ copy, story, act }: CardProps) {
+  return (
+    <button
+      type="button"
+      aria-label={`Megh riding a horse at the farm, photo ${story.ride + 1} of ${RIDE.length}. Tap for the next one.`}
+      tabIndex={copy ? -1 : undefined}
+      onClick={act.callHorse}
+      className={`tone-pine ${CARD} ${PRESS} ${SHAPE.tall} bg-bg text-fg`}
+    >
+      {RIDE.map((src, i) => (
+        <Photo
+          key={src}
+          src={src}
+          alt=""
+          sizes={SIZES.tall}
+          className={`transition-opacity duration-700 motion-reduce:transition-none ${
+            i <= story.ride ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ))}
+      <span className={`absolute inset-0 ${SCRIM_FOOT}`} />
+      <span className={CAPTION}>Farm days</span>
+      <span
+        className={`absolute right-3 bottom-3 md:right-4 md:bottom-3.5 ${HINT}`}
+      >
+        {story.ride === RIDE.length - 1 ? "Send it back" : "Call the horse"}
+      </span>
+    </button>
   );
 }
 
@@ -451,6 +488,18 @@ export const Crew = () => (
     position="50% 50%"
     caption="The Backstage crew"
   />
+);
+
+export const Techie = () => (
+  <div className={`tone-pine ${CARD} ${SHAPE.tall} text-fg`}>
+    <Photo
+      src="backstage-techie"
+      alt="Megh from behind, filming a stage on a phone, in a black T-shirt that says Techie and Megh."
+      sizes={SIZES.tall}
+    />
+    <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(31,59,46,0)_80%,rgba(31,59,46,0.88)_100%)]" />
+    <span className={CAPTION}>Backstage, on duty</span>
+  </div>
 );
 
 export const Friends = () => (
