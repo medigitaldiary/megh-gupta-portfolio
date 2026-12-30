@@ -7,6 +7,7 @@ import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 import { FullPhoto } from "@/components/full-photo";
 import { PhotoPrints } from "@/components/photo-prints";
 import { PlacePin } from "@/components/place-pin";
+import { SongLink, SongPhotos } from "@/components/song-video";
 import { Throttle } from "@/components/throttle";
 
 // Fold 4 (bento variant): person. Would I want to work with them?
@@ -46,6 +47,8 @@ type Card =
   | { kind: "split"; photo: Photo; words: [string, string, string] }
   /** A pile of prints: a tap brings the next to the front. null is a blank. */
   | { kind: "prints"; prints: (Photo | null)[]; caption: string }
+  /** Fades through three stills of the song. Opens the video on YouTube. */
+  | { kind: "song"; label: string }
   /** Calendar page that counts down live to `date` (YYYY-MM-DD, India time). */
   | { kind: "countdown"; label: string; date: string }
   /** Holds a slot for a photo Megh has yet to send. Swap for `photo` before launch. */
@@ -177,6 +180,7 @@ const COLUMNS: Column[] = [
     id: "lucknow-guitar",
     size: "stack",
     top: { kind: "type", label: "Learned guitar here" },
+    bottom: { kind: "song", label: "Someone to Me" },
   },
   // Goa
   {
@@ -548,6 +552,17 @@ function CardBody({
           sizes="(min-width: 768px) 6rem, 4rem"
           duplicate={duplicate}
         />
+      );
+    case "song":
+      return (
+        <SongLink
+          small
+          duplicate={duplicate}
+          className="tone-pine absolute inset-0 overflow-hidden rounded-[18px] focus-visible:outline-2 focus-visible:outline-fg focus-visible:-outline-offset-4"
+        >
+          <SongPhotos sizes={sizes} />
+          <FadeWords>{card.label}</FadeWords>
+        </SongLink>
       );
     case "countdown":
       return (

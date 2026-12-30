@@ -490,6 +490,7 @@ section {
 .bento-marquee[data-paused="true"] .bento-throttle-dot::after,
 .bento-marquee[data-paused="true"] .bento-live::after,
 .bento-marquee[data-paused="true"] .bento-blend,
+.story-stage[data-paused="true"] .bento-blend,
 .bento-marquee[data-paused="true"] [class*="bento-words-"] {
   animation-play-state: paused;
 }
