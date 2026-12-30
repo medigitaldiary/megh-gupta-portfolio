@@ -9,6 +9,7 @@ import { PhotoPrints } from "@/components/photo-prints";
 import { PlacePin } from "@/components/place-pin";
 import { SongLink, SongPhotos } from "@/components/song-video";
 import { Throttle } from "@/components/throttle";
+import { PONDY_TRIP } from "@/lib/pondy-trip";
 
 // Fold 4 (bento variant): person. Would I want to work with them?
 // A row of mixed-size cards drifts right to left on a loop, the way a
@@ -100,11 +101,6 @@ const P = {
     src: "/images/about/evening-nehru.webp",
     alt: "Megh in a blue kurta and Nehru jacket under string lights on a Diwali evening at BITS Goa.",
     position: "50% 25%",
-  },
-  camera: {
-    src: "/images/about/camera.webp",
-    alt: "Megh taking a mirror self-portrait with a camera, wearing a red bandana.",
-    position: "50% 35%",
   },
   lilacAdjust: {
     src: "/images/about/lilac-suit-adjust.webp",
@@ -244,8 +240,7 @@ const COLUMNS: Column[] = [
     size: "stack",
     top: {
       kind: "prints",
-      // TODO: swap the blanks for more photos from the Pondy trip.
-      prints: [P.camera, null, null],
+      prints: PONDY_TRIP,
       caption: "Bangalore to Pondy, by bike.",
     },
   },
