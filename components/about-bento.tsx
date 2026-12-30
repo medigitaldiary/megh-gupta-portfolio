@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { FadeWords } from "@/components/fade-words";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 import { FullPhoto } from "@/components/full-photo";
 import { PhotoPrints } from "@/components/photo-prints";
@@ -37,7 +38,7 @@ type Card =
       /** Press-and-hold engine sound, pinned to the handlebar in the bike photo. */
       throttle?: boolean;
     }
-  /** Whole photo, uncropped. Opens at full size on a press. The card blends
+  /** Opens the whole photo at full size on a press. The card blends
    * to the second photo and back, and both open together. */
   | { kind: "full"; photo: Photo; second?: Photo; label: string }
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
@@ -276,22 +277,6 @@ function Fill({ photo, sizes }: { photo: Photo; sizes: string }) {
       className="object-cover"
       style={photo.position ? { objectPosition: photo.position } : undefined}
     />
-  );
-}
-
-// The caption on a card that fades through photos, one size for all of them.
-// Small card, small type: a darker foot than SCRIM, and no top.
-function FadeWords({
-  className,
-  children,
-}: {
-  className: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="tone-pine absolute inset-0 flex items-end bg-[linear-gradient(180deg,rgba(31,59,46,0)_35%,rgba(31,59,46,0.8)_72%,rgba(31,59,46,0.92)_100%)] p-2 text-[10px] text-fg leading-tight md:whitespace-nowrap md:p-2.5 md:text-[11px]">
-      <span className={className}>{children}</span>
-    </div>
   );
 }
 
