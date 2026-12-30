@@ -15,12 +15,10 @@ const SWAY_SECONDS = 14;
 export function StudioLight({
   src,
   alt,
-  line,
   sizes,
 }: {
   src: string;
   alt: string;
-  line: [string, string];
   sizes: string;
 }) {
   const card = useRef<HTMLDivElement>(null);
@@ -101,9 +99,15 @@ export function StudioLight({
         aria-hidden="true"
         className="studio-shade pointer-events-none absolute -inset-full will-change-transform"
       />
-      <p className="studio-foot pointer-events-none absolute inset-x-0 bottom-0 p-3 pt-14 font-display text-base text-fg leading-[1.15] tracking-[-0.02em] md:p-4 md:pt-24 md:text-2xl">
-        <span className="block">{line[0]}</span>
-        <span className="block">{line[1]}</span>
+      {/* A tip for the eye only. Touch screens have no hover. */}
+      <p
+        aria-hidden="true"
+        className="studio-foot pointer-events-none absolute right-0 bottom-0 pt-8 pr-3 pb-2.5 pl-14 text-[10px] text-fg leading-none md:pr-4 md:pb-3.5 md:text-[11px]"
+      >
+        <span className="pointer-coarse:hidden">Hover to move the light</span>
+        <span className="hidden pointer-coarse:inline">
+          Tap to move the light
+        </span>
       </p>
     </div>
   );

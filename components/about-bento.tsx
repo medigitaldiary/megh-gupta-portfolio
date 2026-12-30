@@ -48,7 +48,7 @@ type Card =
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
   | { kind: "type"; label: string; thumbs?: Photo[] }
   /** Three poses in the dark, and one light that follows the pointer. */
-  | { kind: "light"; photo: Photo; line: [string, string] }
+  | { kind: "light"; photo: Photo }
   /** A pile of prints: a tap brings the next to the front. null is a blank. */
   | { kind: "prints"; prints: (Photo | null)[]; caption: string }
   /** Fades through four paintings of the song. Opens the video on YouTube. */
@@ -87,7 +87,7 @@ const P = {
     alt: "Megh in BITS Pilani Goa convocation robes in front of campus.",
   },
   studio: {
-    src: "/images/about/studio-stage.webp",
+    src: "/images/about/studio-spotlight.webp",
     alt: "Megh in a black tank top in three studio poses, side by side in the dark.",
   },
   horse: {
@@ -215,7 +215,6 @@ const COLUMNS: Column[] = [
     card: {
       kind: "light",
       photo: P.studio,
-      line: ["The other product", "I ship every week."],
     },
   },
   {
@@ -530,7 +529,6 @@ function CardBody({
         <StudioLight
           src={card.photo.src}
           alt={card.photo.alt}
-          line={card.line}
           sizes="(min-width: 768px) 27rem, 18rem"
         />
       );

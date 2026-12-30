@@ -437,7 +437,7 @@ section {
 }
 /* Studio card (components/studio-light.tsx): a dark sheet with a soft hole,
    slid over the photo by script. The foot darkens only the corner behind the
-   line, so it stays readable when the light passes. */
+   tip, so it stays readable when the light passes. */
 .studio-shade {
   background: radial-gradient(
     ellipse 8.6% 30% at 50% 50%,
@@ -448,8 +448,8 @@ section {
 }
 .studio-foot {
   background: radial-gradient(
-    ellipse 62% 100% at 14% 100%,
-    rgb(0 0 0 / 0.82) 45%,
+    ellipse 100% 100% at 100% 100%,
+    rgb(0 0 0 / 0.84) 55%,
     transparent 100%
   );
 }
