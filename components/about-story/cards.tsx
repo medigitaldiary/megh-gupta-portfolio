@@ -655,7 +655,7 @@ export function Bike({ copy, act }: CardProps) {
       onClick={(e) => {
         act.revTap(e.detail === 0);
       }}
-      className={`tone-pine ${CARD} ${PRESS} ${SHAPE.big} select-none text-fg`}
+      className={`tone-pine ${CARD} ${PRESS} ${SHAPE.big} select-none text-fg [-webkit-touch-callout:none]`}
     >
       <span className="story-shake absolute inset-0">
         <Photo src="gt650" alt="" sizes={SIZES.big} position="50% 70%" />

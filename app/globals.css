@@ -401,12 +401,10 @@ section {
   }
 }
 
-/* About bento marquee (/preview/v5.4). The track holds the card row
-   twice; sliding it by -50% lands copy two exactly where copy one began,
-   so the loop has no seam. Hover, keyboard focus and the Pause button
-   (data-paused) hold it. Edges fade out with a mask. Reduced motion: no
-   drift, the duplicate hides and the row scrolls by hand. Explicit ask,
-   23 Nov 2026. Scoped: has no effect elsewhere. */
+/* About bento row (/preview/v5.4, v5.5). Moved by lib/use-loop-strip.ts: it
+   drifts, and holds under a mouse, a finger, keyboard focus and Pause
+   (data-paused). Edges fade out with a mask. Explicit ask, 23 Nov 2026,
+   and 30 Dec 2026 for moving it by hand. */
 .bento-marquee {
   mask-image: linear-gradient(
     90deg,
@@ -415,16 +413,6 @@ section {
     #000 96%,
     transparent 100%
   );
-}
-.bento-track {
-  animation: bento-drift 70s linear infinite;
-}
-.bento-marquee:hover .bento-track,
-.bento-marquee:focus-within .bento-track,
-:root:has(.full-photo) .bento-track,
-.bento-marquee:has([data-live="true"]) .bento-track,
-.bento-marquee[data-paused="true"] .bento-track {
-  animation-play-state: paused;
 }
 /* A photo opened at full size (components/full-photo.tsx): dark behind it, and
    the page and the strip hold still. */
@@ -626,20 +614,7 @@ section {
     opacity: 1;
   }
 }
-@keyframes bento-drift {
-  to {
-    translate: -50% 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .bento-marquee {
-    overflow-x: auto;
-    mask-image: none;
-    padding-inline: 1.5rem;
-  }
-  .bento-track {
-    animation: none;
-  }
   .bento-words-1 {
     animation: none;
   }
@@ -653,7 +628,6 @@ section {
     clip-path: none;
     transition: none;
   }
-  .bento-track [data-copy="1"],
   .bento-toggle {
     display: none;
   }
@@ -674,18 +648,20 @@ section {
     transparent 100%
   );
 }
-.story-strip {
+/* The scroll area of both About strips. */
+.loop-strip {
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   cursor: grab;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-.story-strip::-webkit-scrollbar {
+.loop-strip::-webkit-scrollbar {
   display: none;
 }
-.story-strip[data-dragging="true"],
-.story-strip[data-dragging="true"] * {
+.loop-strip[data-dragging="true"],
+.loop-strip[data-dragging="true"] * {
   cursor: grabbing;
 }
 /* A painted scene that covers its card, so things placed on it by percent

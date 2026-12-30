@@ -2,8 +2,6 @@
 
 import Image from "next/image";
 import {
-  type KeyboardEvent,
-  type PointerEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -37,14 +35,14 @@ import { TRAVELLERS } from "@/components/about-story/silhouettes";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 import { createStorySound, type StorySound } from "@/lib/story-sound";
 import { useEngine } from "@/lib/use-engine";
+import { useLoopStrip } from "@/lib/use-loop-strip";
 
 // Fold 4 (story variant): person. Would I want to work with them?
 // One sideways strip through three cities, with something to play with on most
 // cards and a road under it. It drifts by itself and holds still while someone
 // is using it (hover, touch, keyboard, engine running) or has pressed Pause.
-// Swipe, drag and the arrow keys move it by hand.
-// The strip is drawn twice, so it loops: near either end we jump by exactly
-// one set, which looks identical. Sound starts only from a tap or a key.
+// Swipe, drag and the arrow keys move it by hand (lib/use-loop-strip.ts).
+// Sound starts only from a tap or a key.
 
 const CITIES: { name: string; skyline: string; cards: Card[] }[] = [
   {
@@ -87,10 +85,8 @@ const START: Story = {
   reps: 0,
 };
 
-// One trip round the loop, and how long the strip waits after a touch.
+// One trip round the loop.
 const LOOP_SECONDS = 118;
-const TOUCH_WAIT_MS = 4000;
-const SCROLL_WAIT_MS = 1500;
 
 const prefersCalm = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -175,230 +171,68 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
 
   // ---------- Travel ----------
 
-  const last = useRef(0);
   const resting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(resting.current), []);
 
-  /** Jump by one whole set. Both sets look the same, so nothing shows. */
-  const jump = useCallback((sets: 1 | -1) => {
-    const el = strip.current;
-    const width = firstSet.current?.offsetWidth ?? 0;
-    if (!el) return;
-    el.scrollLeft += sets * width;
-    last.current += sets * width;
-  }, []);
-
-  const chapterStarts = useCallback(() => {
-    const set = firstSet.current;
-    if (!set) return [];
-    return [...set.querySelectorAll<HTMLElement>("[data-chapter]")].map(
-      (c) => c.offsetLeft - set.offsetLeft,
-    );
-  }, []);
-
-  useEffect(() => {
-    const el = strip.current;
-    const set = firstSet.current;
+  /** The road, the wheels and the traveller keep step with the strip. */
+  const follow = (x: number, moved: number, width: number) => {
     const walker = traveller.current;
     const box = stage.current;
-    if (!el || !set || !walker || !box) return;
+    const set = firstSet.current;
+    if (!walker || !box || !set) return;
 
-    const sync = () => {
-      const width = set.offsetWidth;
-      // Only at the true ends, so a jump never cuts a glide short.
-      if (el.scrollLeft > el.scrollWidth - el.clientWidth - 2) jump(-1);
-      else if (el.scrollLeft < 1) jump(1);
-      const x = el.scrollLeft;
-      const moved = x - last.current;
-      last.current = x;
+    const at = (x + walker.offsetLeft + walker.offsetWidth / 2) % width;
+    const starts = [...set.querySelectorAll<HTMLElement>("[data-chapter]")].map(
+      (c) => c.offsetLeft - set.offsetLeft,
+    );
+    setChapter(starts.filter((start) => at >= start).length - 1);
 
-      const at = (x + walker.offsetLeft + walker.offsetWidth / 2) % width;
-      setChapter(chapterStarts().filter((start) => at >= start).length - 1);
+    box.style.setProperty("--road", `${-x}px`);
+    box.style.setProperty("--turn", `${x * 1.6}deg`);
+    for (const card of box.querySelectorAll<HTMLElement>(".story-ride")) {
+      const r = card.parentElement?.getBoundingClientRect();
+      if (!r) continue;
+      const offset = (window.innerWidth / 2 - r.left - r.width / 2) * 0.16;
+      // Stays clear of the round photo on the right.
+      const reach = r.width * 0.1;
+      card.style.setProperty(
+        "--ride",
+        `${Math.max(-reach, Math.min(reach, offset)).toFixed(1)}px`,
+      );
+    }
+    if (Math.abs(moved) > 0.1 && Math.abs(moved) < width / 2) {
+      walker.dataset.slow = String(Math.abs(moved) < 3);
+      walker.dataset.back = String(moved < 0);
+      walker.classList.add("story-go");
+      clearTimeout(resting.current);
+      resting.current = setTimeout(
+        () => walker.classList.remove("story-go"),
+        180,
+      );
+    }
+  };
 
-      box.style.setProperty("--road", `${-x}px`);
-      box.style.setProperty("--turn", `${x * 1.6}deg`);
-      for (const card of box.querySelectorAll<HTMLElement>(".story-ride")) {
-        const r = card.parentElement?.getBoundingClientRect();
-        if (!r) continue;
-        const offset = (window.innerWidth / 2 - r.left - r.width / 2) * 0.16;
-        // Stays clear of the round photo on the right.
-        const reach = r.width * 0.1;
-        card.style.setProperty(
-          "--ride",
-          `${Math.max(-reach, Math.min(reach, offset)).toFixed(1)}px`,
-        );
-      }
-      if (Math.abs(moved) > 0.1 && Math.abs(moved) < width / 2) {
-        walker.dataset.slow = String(Math.abs(moved) < 3);
-        walker.dataset.back = String(moved < 0);
-        walker.classList.add("story-go");
-        clearTimeout(resting.current);
-        resting.current = setTimeout(
-          () => walker.classList.remove("story-go"),
-          180,
-        );
-      }
-    };
+  const travel = useLoopStrip({
+    strip,
+    firstSet,
+    running: visible && !paused,
+    seconds: LOOP_SECONDS,
+    busy: () => stage.current?.style.getPropertyValue("--rev") !== "",
     // Open with the first card in line with the heading, and the end of the
     // loop already fading out on its left.
-    const text = header.current?.firstElementChild?.getBoundingClientRect();
-    const inset = Math.min(text?.left ?? 0, window.innerWidth * 0.12);
-    el.scrollLeft = set.offsetWidth - inset;
-    last.current = el.scrollLeft;
-
-    el.addEventListener("scroll", sync, { passive: true });
-    const resize = new ResizeObserver(sync);
-    resize.observe(set);
-    return () => {
-      el.removeEventListener("scroll", sync);
-      resize.disconnect();
-      clearTimeout(resting.current);
-    };
-  }, [jump, chapterStarts]);
-
-  // ---------- Drift ----------
-
-  useEffect(() => {
-    const el = strip.current;
-    const set = firstSet.current;
-    const box = stage.current;
-    if (!el || !set || !box || !visible || paused || prefersCalm()) return;
-
-    let hovered = false;
-    let focused = false;
-    let touching = false;
-    let waitUntil = 0;
-    let at = el.scrollLeft;
-    let then = performance.now();
-    let frame = 0;
-
-    const drift = (now: number) => {
-      const dt = Math.min(0.05, (now - then) / 1000);
-      then = now;
-      // Someone else moved the strip (a swipe, a key, the loop): follow them.
-      if (Math.abs(el.scrollLeft - at) > 1.5) {
-        const looped =
-          Math.abs(Math.abs(el.scrollLeft - at) - set.offsetWidth) < 3;
-        at = el.scrollLeft;
-        if (!looped) waitUntil = Math.max(waitUntil, now + SCROLL_WAIT_MS);
-      }
-      const revving = box.style.getPropertyValue("--rev") !== "";
-      if (!hovered && !focused && !touching && !revving && now > waitUntil) {
-        // Kept apart from scrollLeft, which some browsers round.
-        at += (set.offsetWidth / LOOP_SECONDS) * dt;
-        el.scrollLeft = at;
-      }
-      frame = requestAnimationFrame(drift);
-    };
-    frame = requestAnimationFrame(drift);
-
-    const listeners = new AbortController();
-    const on = { signal: listeners.signal, passive: true };
-    // A tap on a phone also reports a hover, so count the mouse only.
-    const hover = (inside: boolean) => (e: globalThis.PointerEvent) => {
-      if (e.pointerType === "mouse") hovered = inside;
-    };
-    // Already under the mouse when Play is pressed or the fold scrolls in.
-    el.addEventListener("pointermove", hover(true), on);
-    el.addEventListener("pointerenter", hover(true), on);
-    el.addEventListener("pointerleave", hover(false), on);
-    // Keyboard focus only: a click also focuses, and should not hold for good.
-    focused = el.matches(":focus-visible, :has(:focus-visible)");
-    el.addEventListener(
-      "focusin",
-      (e) => {
-        focused = (e.target as Element).matches(":focus-visible");
-      },
-      on,
-    );
-    el.addEventListener(
-      "focusout",
-      () => {
-        focused = false;
-      },
-      on,
-    );
-    el.addEventListener(
-      "touchstart",
-      () => {
-        touching = true;
-      },
-      on,
-    );
-    const lift = () => {
-      touching = false;
-      waitUntil = performance.now() + TOUCH_WAIT_MS;
-    };
-    el.addEventListener("touchend", lift, on);
-    el.addEventListener("touchcancel", lift, on);
-    return () => {
-      cancelAnimationFrame(frame);
-      listeners.abort();
-    };
-  }, [visible, paused]);
+    inset: () => {
+      const text = header.current?.firstElementChild?.getBoundingClientRect();
+      return Math.min(text?.left ?? 0, window.innerWidth * 0.12);
+    },
+    onMove: follow,
+    onDrag: engine.stop,
+  });
 
   // Have the engine recording ready before the bike comes round.
   const { load: loadEngine } = engine;
   useEffect(() => {
     if (visible) loadEngine();
   }, [visible, loadEngine]);
-
-  const travelTo = (left: number) =>
-    strip.current?.scrollTo({
-      left,
-      behavior: prefersCalm() ? "auto" : "smooth",
-    });
-
-  const step = (direction: 1 | -1) => {
-    const el = strip.current;
-    if (!el) return;
-    const by = Math.min(el.clientWidth * 0.8, 620);
-    // Make room first, so the whole glide fits before the end.
-    if (direction < 0 && el.scrollLeft < by + 2) jump(1);
-    if (
-      direction > 0 &&
-      el.scrollLeft + by > el.scrollWidth - el.clientWidth - 4
-    )
-      jump(-1);
-    travelTo(el.scrollLeft + direction * by);
-  };
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.target instanceof HTMLInputElement) return;
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    e.preventDefault();
-    step(e.key === "ArrowRight" ? 1 : -1);
-  };
-
-  // Drag with a mouse. Touch already scrolls by itself.
-  const dragging = useRef(false);
-  const onPointerDown = (e: PointerEvent) => {
-    dragging.current = false;
-    const el = strip.current;
-    if (!el || e.target instanceof HTMLInputElement) return;
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    let from = e.clientX;
-    const move = (m: globalThis.PointerEvent) => {
-      const by = m.clientX - from;
-      if (!dragging.current && Math.abs(by) < 6) return;
-      if (!dragging.current) {
-        dragging.current = true;
-        engine.stop();
-        el.dataset.dragging = "true";
-      }
-      from = m.clientX;
-      if (by > 0 && el.scrollLeft <= by) jump(1);
-      el.scrollLeft -= by;
-    };
-    const end = () => {
-      delete el.dataset.dragging;
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
-  };
 
   // ---------- Cards ----------
 
@@ -482,16 +316,8 @@ export function AboutStory({ flow }: { flow?: FoldFlow } = {}) {
           // biome-ignore lint/a11y/noNoninteractiveTabindex: arrow keys scroll it.
           tabIndex={0}
           aria-label="My story in three cities. Scrolls sideways and loops."
-          onKeyDown={onKeyDown}
-          onPointerDown={onPointerDown}
-          onDragStart={(e) => e.preventDefault()}
-          // A drag that ends on a card is not a tap on it.
-          onClickCapture={(e) => {
-            if (!dragging.current) return;
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-          className="story-strip flex overflow-x-auto focus-visible:outline-2 focus-visible:outline-fg focus-visible:-outline-offset-2"
+          {...travel}
+          className="loop-strip flex overflow-x-auto focus-visible:outline-2 focus-visible:outline-fg focus-visible:-outline-offset-2"
         >
           {[0, 1].map((copy) => (
             <ul

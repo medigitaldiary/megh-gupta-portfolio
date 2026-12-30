@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { FadeWords } from "@/components/fade-words";
 import { type FoldFlow, FoldLeadOut } from "@/components/fold-flow";
 import { FullPhoto } from "@/components/full-photo";
@@ -10,14 +10,15 @@ import { PlacePin } from "@/components/place-pin";
 import { SongLink, SongPhotos } from "@/components/song-video";
 import { Throttle } from "@/components/throttle";
 import { PONDY_TRIP } from "@/lib/pondy-trip";
+import { useLoopStrip } from "@/lib/use-loop-strip";
 
 // Fold 4 (bento variant): person. Would I want to work with them?
 // A row of mixed-size cards drifts right to left on a loop, the way a
 // moodboard reads: big photos and small type cards.
-// The row is drawn twice back to back; the track slides by half its own
-// width, so the second copy lands where the first began and the seam
-// never shows. Hover, keyboard focus and the Pause button all hold it.
-// Reduced motion: no drift, the row becomes a plain horizontal scroll.
+// Swipe, drag, a sideways scroll and the arrow keys move it by hand
+// (lib/use-loop-strip.ts, shared with the story strip). The row is drawn twice
+// back to back, so the loop has no seam. Hover, a finger, keyboard focus and
+// the Pause button all hold it. Reduced motion: no drift, only by hand.
 
 type Photo = { src: string; alt: string; position?: string };
 
@@ -584,14 +585,25 @@ function CardBody({
   }
 }
 
-function Strip({ copy, onPine }: { copy: number; onPine: boolean }) {
+// One trip round the loop.
+const LOOP_SECONDS = 70;
+
+function Strip({
+  copy,
+  onPine,
+  ref,
+}: {
+  copy: number;
+  onPine: boolean;
+  ref?: Ref<HTMLUListElement>;
+}) {
   return (
     // Every copy carries a trailing gap (pr) equal to the column gap, so
-    // two copies side by side are exactly twice one copy: -50% is seamless.
+    // two copies side by side are exactly twice one copy: no seam.
     <ul
+      ref={ref}
       className="flex shrink-0 items-start gap-[var(--g)] pr-[var(--g)]"
       aria-hidden={copy > 0 ? true : undefined}
-      data-copy={copy}
     >
       {COLUMNS.map((col) => (
         <li key={col.id} className="shrink-0">
@@ -657,6 +669,28 @@ export function AboutBento({
 } = {}) {
   const [paused, setPaused] = useState(false);
   const onPine = flow?.tone === "pine";
+  const strip = useRef<HTMLDivElement>(null);
+  const firstSet = useRef<HTMLUListElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const watcher = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting),
+    );
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
+  const travel = useLoopStrip({
+    strip,
+    firstSet,
+    running: visible && !paused,
+    seconds: LOOP_SECONDS,
+    // The engine is running, or a photo is open at full size.
+    busy: () =>
+      !!strip.current?.querySelector('[data-live="true"]') ||
+      !!document.querySelector(".full-photo"),
+  });
 
   return (
     <section
@@ -701,10 +735,19 @@ export function AboutBento({
       <div
         data-reveal
         data-paused={paused ? "true" : undefined}
-        className="bento-marquee mt-12 [--g:0.75rem] [--h:12rem] md:mt-16 md:[--g:1rem] md:[--h:18rem]"
+        className="bento-marquee relative mt-12 [--g:0.75rem] [--h:12rem] md:mt-16 md:[--g:1rem] md:[--h:18rem]"
       >
-        <div className="bento-track flex w-max">
-          <Strip copy={0} onPine={onPine} />
+        {/* biome-ignore lint/a11y/useSemanticElements: a scroll area, not a form group. */}
+        <div
+          ref={strip}
+          role="group"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: arrow keys scroll it.
+          tabIndex={0}
+          aria-label="Photos from Lucknow, Goa and Bangalore. Scrolls sideways and loops."
+          {...travel}
+          className="loop-strip flex overflow-x-auto focus-visible:outline-2 focus-visible:outline-fg focus-visible:-outline-offset-2"
+        >
+          <Strip ref={firstSet} copy={0} onPine={onPine} />
           <Strip copy={1} onPine={onPine} />
         </div>
       </div>
