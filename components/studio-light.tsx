@@ -11,6 +11,8 @@ import { useEffect, useRef } from "react";
 // How long the light stays put after someone lets go of it.
 const REST_MS = 3000;
 const SWAY_SECONDS = 14;
+// Where the middle pose stands in the picture. New picture, new number.
+const MIDDLE = 0.56;
 
 export function StudioLight({
   src,
@@ -30,9 +32,9 @@ export function StudioLight({
     if (!el || !sheet) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    // 0 to 1 across and down the card.
-    const at = { x: 0.5, y: 0.5 };
-    const to = { x: 0.5, y: 0.5 };
+    // 0 to 1 across and down the card. Opens on the middle pose.
+    const at = { x: MIDDLE, y: 0.5 };
+    const to = { x: MIDDLE, y: 0.5 };
     let restUntil = 0;
     let sway = 0;
     let then = 0;
@@ -50,7 +52,7 @@ export function StudioLight({
       const paused = el.closest('[data-paused="true"]') !== null;
       if (now > restUntil && !paused && !calm.matches) {
         sway += (dt / SWAY_SECONDS) * Math.PI * 2;
-        to.x = 0.5 + Math.sin(sway) * 0.33;
+        to.x = MIDDLE + Math.sin(sway) * 0.32;
         to.y = 0.5;
       }
       const ease = calm.matches ? 1 : 1 - Math.exp(-dt * 7);
