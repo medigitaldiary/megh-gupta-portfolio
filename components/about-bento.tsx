@@ -90,10 +90,6 @@ const P = {
     src: "/images/about/studio-poses.webp",
     alt: "Megh in a black tank top in three studio poses, side by side in the dark.",
   },
-  horse: {
-    src: "/images/about/horse.webp",
-    alt: "Megh riding a horse through tall trees and green hills.",
-  },
   lilac: {
     src: "/images/about/lilac-suit.webp",
     alt: "Megh in a lilac suit on stone stairs.",
@@ -221,7 +217,6 @@ const COLUMNS: Column[] = [
     id: "goa-trips",
     size: "stack",
     top: { kind: "photo", photo: P.friends },
-    bottom: { kind: "photo", photo: P.horse },
   },
   // Bangalore
   {
