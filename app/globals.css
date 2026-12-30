@@ -490,6 +490,7 @@ section {
 .bento-marquee[data-paused="true"] .bento-throttle-dot::after,
 .bento-marquee[data-paused="true"] .bento-live::after,
 .bento-marquee[data-paused="true"] .bento-blend,
+.story-stage[data-paused="true"] .bento-blend,
 .bento-marquee[data-paused="true"] [class*="bento-words-"] {
   animation-play-state: paused;
 }
@@ -500,6 +501,51 @@ section {
 }
 .bento-fade-3 {
   animation: bento-fade-3 14s ease-in-out infinite;
+}
+/* Four paintings in the song card (components/song-video.tsx). */
+.song-fade-2 {
+  animation: song-fade-2 16s ease-in-out infinite;
+}
+.song-fade-3 {
+  animation: song-fade-3 16s ease-in-out infinite;
+}
+.song-fade-4 {
+  animation: song-fade-4 16s ease-in-out infinite;
+}
+@keyframes song-fade-2 {
+  0%,
+  20%,
+  55%,
+  100% {
+    opacity: 0;
+  }
+  27%,
+  52% {
+    opacity: 1;
+  }
+}
+@keyframes song-fade-3 {
+  0%,
+  45%,
+  80%,
+  100% {
+    opacity: 0;
+  }
+  52%,
+  77% {
+    opacity: 1;
+  }
+}
+@keyframes song-fade-4 {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  77%,
+  93% {
+    opacity: 1;
+  }
 }
 /* Their words: each leaves before the next comes, so they never overlap. */
 .bento-words-1 {
