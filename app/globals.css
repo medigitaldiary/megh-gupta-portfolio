@@ -435,6 +435,24 @@ section {
   clip-path: inset(-40% -4%);
   transition: clip-path 500ms ease-out 700ms;
 }
+/* Studio card (components/studio-light.tsx): a dark sheet with a soft hole,
+   slid over the photo by script. The foot darkens only the corner behind the
+   line, so it stays readable when the light passes. */
+.studio-shade {
+  background: radial-gradient(
+    ellipse 8.6% 30% at 50% 50%,
+    transparent 34%,
+    rgb(0 0 0 / 0.34) 64%,
+    rgb(0 0 0 / 0.8) 100%
+  );
+}
+.studio-foot {
+  background: radial-gradient(
+    ellipse 62% 100% at 14% 100%,
+    rgb(0 0 0 / 0.82) 45%,
+    transparent 100%
+  );
+}
 /* Live dot on the countdown card: a ring grows out of it and fades. */
 .bento-live::after {
   content: "";

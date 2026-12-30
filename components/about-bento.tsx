@@ -8,6 +8,7 @@ import { FullPhoto } from "@/components/full-photo";
 import { PhotoPrints } from "@/components/photo-prints";
 import { PlacePin } from "@/components/place-pin";
 import { SongLink, SongPhotos } from "@/components/song-video";
+import { StudioLight } from "@/components/studio-light";
 import { Throttle } from "@/components/throttle";
 import { PONDY_TRIP } from "@/lib/pondy-trip";
 import { useLoopStrip } from "@/lib/use-loop-strip";
@@ -46,7 +47,8 @@ type Card =
   | { kind: "full"; photo: Photo; second?: Photo; label: string }
   | { kind: "framed"; photo: Photo; top: string; bottom: string }
   | { kind: "type"; label: string; thumbs?: Photo[] }
-  | { kind: "split"; photo: Photo; words: [string, string, string] }
+  /** Three poses in the dark, and one light that follows the pointer. */
+  | { kind: "light"; photo: Photo; line: [string, string] }
   /** A pile of prints: a tap brings the next to the front. null is a blank. */
   | { kind: "prints"; prints: (Photo | null)[]; caption: string }
   /** Fades through four paintings of the song. Opens the video on YouTube. */
@@ -85,9 +87,8 @@ const P = {
     alt: "Megh in BITS Pilani Goa convocation robes in front of campus.",
   },
   studio: {
-    src: "/images/about/studio-tank.webp",
-    alt: "Megh in a black tank top under studio light.",
-    position: "50% 25%",
+    src: "/images/about/studio-stage.webp",
+    alt: "Megh in a black tank top in three studio poses, side by side in the dark.",
   },
   horse: {
     src: "/images/about/horse.webp",
@@ -212,9 +213,9 @@ const COLUMNS: Column[] = [
     id: "goa-studio",
     size: "wide",
     card: {
-      kind: "split",
+      kind: "light",
       photo: P.studio,
-      words: ["Train", "Perform", "Travel"],
+      line: ["The other product", "I ship every week."],
     },
   },
   {
@@ -524,20 +525,14 @@ function CardBody({
           )}
         </div>
       );
-    case "split":
+    case "light":
       return (
-        <div className="absolute inset-0 grid grid-cols-2">
-          <div className="relative">
-            <Fill photo={card.photo} sizes="(min-width: 768px) 13.5rem, 9rem" />
-          </div>
-          <div
-            className={`flex flex-col justify-between px-4 py-5 font-display text-xl text-fg md:px-6 md:py-8 md:text-3xl ${cream}`}
-          >
-            <span>{card.words[0]}</span>
-            <span>{card.words[1]}</span>
-            <span>{card.words[2]}</span>
-          </div>
-        </div>
+        <StudioLight
+          src={card.photo.src}
+          alt={card.photo.alt}
+          line={card.line}
+          sizes="(min-width: 768px) 27rem, 18rem"
+        />
       );
     case "prints":
       return (
