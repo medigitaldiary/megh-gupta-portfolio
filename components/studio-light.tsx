@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
 const REST_MS = 3000;
 const SWAY_SECONDS = 14;
 // Where the middle pose stands in the picture. New picture, new number.
-const MIDDLE = 0.56;
+const MIDDLE = 0.48;
 
 export function StudioLight({
   src,
