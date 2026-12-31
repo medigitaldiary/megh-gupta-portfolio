@@ -22,9 +22,4 @@ export const PONDY_TRIP = [
     alt: "Megh from behind in a white shirt, looking out under a blue sky.",
     position: "50% 60%",
   },
-  {
-    src: "/images/about/pondy-mirror.webp",
-    alt: "Megh taking a mirror photo with a camera, under a wall clock.",
-    position: "50% 30%",
-  },
 ];
