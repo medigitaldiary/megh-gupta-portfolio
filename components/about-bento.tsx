@@ -187,6 +187,19 @@ const COLUMNS: Column[] = [
     },
   },
   {
+    id: "goa-trips",
+    size: "stack",
+    top: { kind: "photo", photo: P.friends },
+  },
+  {
+    id: "goa-studio",
+    size: "wide",
+    card: {
+      kind: "light",
+      photo: P.studio,
+    },
+  },
+  {
     id: "goa-open-mic",
     size: "stack",
     top: {
@@ -204,19 +217,6 @@ const COLUMNS: Column[] = [
       second: P.techie,
       label: "Backstage",
     },
-  },
-  {
-    id: "goa-studio",
-    size: "wide",
-    card: {
-      kind: "light",
-      photo: P.studio,
-    },
-  },
-  {
-    id: "goa-trips",
-    size: "stack",
-    top: { kind: "photo", photo: P.friends },
   },
   // Bangalore
   {
