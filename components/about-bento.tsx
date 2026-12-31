@@ -87,7 +87,7 @@ const P = {
     alt: "Megh in BITS Pilani Goa convocation robes in front of campus.",
   },
   studio: {
-    src: "/images/about/studio-poses.webp",
+    src: "/images/about/studio-trio.webp",
     alt: "Megh in a black tank top in three studio poses, side by side in the dark.",
   },
   lilac: {
